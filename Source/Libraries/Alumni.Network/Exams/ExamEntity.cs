@@ -1,7 +1,9 @@
 namespace Alumni.Network.Exams;
 
-public record ExamEntity : Exam
+[RecordView(typeof(Exam))]
+public partial record ExamEntity : IEntity
 {
+    public required int Id { get; init; }
     public int MemberId { get; set; }
     public MemberEntity Member { get; set; } = default!;
 }

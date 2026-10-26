@@ -8,7 +8,9 @@ public partial record MemberResponse
 
 public static class MemberResponseMapper
 {
-    public static MemberResponse ToMemberResponse(this MemberEntity member) =>
+    extension(MemberEntity member)
+    {
+        public MemberResponse ToMemberResponse() =>
         new()
         {
             MemberId = member.MemberId,
@@ -25,4 +27,5 @@ public static class MemberResponseMapper
             AdmissionYear = member.AdmissionYear,
             PassingYear = member.PassingYear,
         };
+    }
 }

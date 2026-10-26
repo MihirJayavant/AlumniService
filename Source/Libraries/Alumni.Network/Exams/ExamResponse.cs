@@ -1,14 +1,15 @@
 namespace Alumni.Network.Exams;
 
-[RecordView(typeof(Exam), nameof(Exam.Id))]
-public sealed partial record ExamResponse
+public sealed record ExamResponse : Exam
 {
 
 }
 
 public static class ExamResponseMapper
 {
-    public static ExamResponse ToExamResponse(this Exam exam) =>
+    extension(ExamEntity exam)
+    {
+        public ExamResponse ToExamResponse() =>
         new()
         {
             ExamId = exam.ExamId,
@@ -16,4 +17,5 @@ public static class ExamResponseMapper
             Score = exam.Score,
             Year = exam.Year,
         };
+    }
 }

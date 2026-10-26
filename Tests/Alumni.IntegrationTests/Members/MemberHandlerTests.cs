@@ -78,7 +78,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         await using var verification = fixture.CreateContext();
         var persisted = await verification.Members.SingleAsync(TestContext.Current.CancellationToken);
         Assert.True(persisted.Id > 0);
-        Assert.Equal(response, persisted.ToMemberResponse());
+        AssertMemberFields(response, persisted);
         // PostgreSQL truncates DateTime ticks to microseconds.
         Assert.InRange(persisted.CreatedAt, before.AddTicks(-10), after);
         Assert.NotNull(persisted.UpdatedAt);
@@ -102,7 +102,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         Assert.Equal(ResponseStatus.Conflict, result.AsT1.Status);
         await using var verification = fixture.CreateContext();
         var persisted = await verification.Members.SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(existing, persisted.ToMemberResponse());
+        AssertMemberFields(existing, persisted);
     }
 
     [Fact]
@@ -194,6 +194,23 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         Assert.Equal(PostgresErrorCodes.UniqueViolation, postgresException.SqlState);
         await using var verification = fixture.CreateContext();
         var persisted = await verification.Members.SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(existing, persisted.ToMemberResponse());
+        AssertMemberFields(existing, persisted);
+    }
+
+    private static void AssertMemberFields(MemberResponse expected, MemberEntity actual)
+    {
+        Assert.Equal(expected.MemberId, actual.MemberId);
+        Assert.Equal(expected.FirstName, actual.FirstName);
+        Assert.Equal(expected.LastName, actual.LastName);
+        Assert.Equal(expected.MobileNo, actual.MobileNo);
+        Assert.Equal(expected.Extension, actual.Extension);
+        Assert.Equal(expected.Gender, actual.Gender);
+        Assert.Equal(expected.DateOfBirth, actual.DateOfBirth);
+        Assert.Equal(expected.Email, actual.Email);
+        Assert.Equal(expected.Branch, actual.Branch);
+        Assert.Equal(expected.CurrentAddress, actual.CurrentAddress);
+        Assert.Equal(expected.CorrespondenceAddress, actual.CorrespondenceAddress);
+        Assert.Equal(expected.AdmissionYear, actual.AdmissionYear);
+        Assert.Equal(expected.PassingYear, actual.PassingYear);
     }
 }

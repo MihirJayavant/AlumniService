@@ -1,6 +1,6 @@
 namespace Alumni.Network.Companies;
 
-[RecordView(typeof(Company), nameof(Company.Id))]
+[RecordView(typeof(Company))]
 public sealed partial record AddCompany
 {
     public required Guid MemberId { get; init; }
@@ -47,7 +47,7 @@ public class AddCompanyHandler(IMemberDbContext context) : IHandler<AddCompany, 
 public static class AddCompanyMapper
 {
     public static CompanyEntity ToCompany(this AddCompany request, MemberEntity member)
-        => new CompanyEntity
+        => new()
         {
             Id = 0,
             CompanyId = Guid.CreateVersion7(),

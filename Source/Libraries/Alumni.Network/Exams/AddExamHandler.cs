@@ -1,6 +1,6 @@
 namespace Alumni.Network.Exams;
 
-[RecordView(typeof(Exam), nameof(Exam.Id))]
+[RecordView(typeof(Exam))]
 public sealed partial record AddExam
 {
     public required Guid MemberId { get; init; }
@@ -42,7 +42,7 @@ public class AddExamHandler(IMemberDbContext context) : IHandler<AddExam, ExamRe
 public static class AddExamMapper
 {
     public static ExamEntity ToExam(this AddExam request)
-        => new ExamEntity
+        => new()
         {
             Id = 0,
             ExamId = Guid.CreateVersion7(),

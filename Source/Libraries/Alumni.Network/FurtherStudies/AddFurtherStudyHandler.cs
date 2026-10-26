@@ -1,6 +1,6 @@
 namespace Alumni.Network.FurtherStudies;
 
-[RecordView(typeof(FurtherStudy), nameof(FurtherStudy.Id))]
+[RecordView(typeof(FurtherStudy))]
 public sealed partial record AddFurtherStudy
 {
     public required Guid MemberId { get; init; }
@@ -47,7 +47,7 @@ public class AddFurtherStudyHandler(IMemberDbContext context)
 public static class AddFurtherStudyMapper
 {
     public static FurtherStudyEntity ToFurtherStudy(this AddFurtherStudy request)
-        => new FurtherStudyEntity
+        => new()
         {
             Id = 0,
             FurtherStudyId = Guid.CreateVersion7(),

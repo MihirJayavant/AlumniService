@@ -1,14 +1,13 @@
 namespace Alumni.Network.FurtherStudies;
 
-[RecordView(typeof(FurtherStudy), nameof(FurtherStudy.Id))]
-public sealed partial record FurtherStudyResponse
-{
-
-}
+[RecordView(typeof(FurtherStudy))]
+public sealed partial record FurtherStudyResponse;
 
 public static class FurtherStudyResponseMapper
 {
-    public static FurtherStudyResponse ToFurtherStudyResponse(this FurtherStudy furtherStudy) =>
+    extension(FurtherStudyEntity furtherStudy)
+    {
+        public FurtherStudyResponse ToFurtherStudyResponse() =>
         new()
         {
             FurtherStudyId = furtherStudy.FurtherStudyId,
@@ -19,4 +18,5 @@ public static class FurtherStudyResponseMapper
             Country = furtherStudy.Country,
             City = furtherStudy.City,
         };
+    }
 }

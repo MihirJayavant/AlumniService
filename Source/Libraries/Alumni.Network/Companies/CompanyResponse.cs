@@ -1,14 +1,15 @@
 namespace Alumni.Network.Companies;
 
-[RecordView(typeof(Company), nameof(Company.Id))]
-public sealed partial record CompanyResponse
+public record CompanyResponse : Company
 {
 
 }
 
 public static class CompanyResponseMapper
 {
-    public static CompanyResponse ToCompanyResponse(this Company company) =>
+    extension(CompanyEntity company)
+    {
+        public CompanyResponse ToCompanyResponse() =>
         new()
         {
             CompanyId = company.CompanyId,
@@ -17,4 +18,5 @@ public static class CompanyResponseMapper
             YearOfJoining = company.YearOfJoining,
             AnnualSalary = company.AnnualSalary,
         };
+    }
 }

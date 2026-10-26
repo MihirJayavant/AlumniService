@@ -8,9 +8,12 @@ public sealed class CompanyResponseMapperTests
     [Fact]
     public void ToCompanyResponse_WhenCompanyHasValues_PreservesAllExposedFields()
     {
-        var company = new Company
+        var member = MemberTestData.ValidAddMember().ToMember() with { Id = 17 };
+        var company = new CompanyEntity
         {
             Id = 42,
+            MemberId = member.Id,
+            Member = member,
             CompanyId = Guid.Parse("cf3a4b49-7b78-4bd2-b51c-5ea3a428f99a"),
             CompanyName = "Alumni Systems",
             Designation = "Software Engineer",

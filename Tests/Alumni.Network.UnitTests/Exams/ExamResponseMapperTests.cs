@@ -8,7 +8,7 @@ public sealed class ExamResponseMapperTests
     [Fact]
     public void ToExamResponse_WhenExamHasValues_PreservesAllExposedFields()
     {
-        var exam = new Exam
+        var exam = new ExamEntity
         {
             Id = 43,
             ExamId = Guid.Parse("31211cb0-66a8-4dc7-bb5c-3de18b3e7457"),

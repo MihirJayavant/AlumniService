@@ -1,7 +1,9 @@
 namespace Alumni.Network.Companies;
 
-public record CompanyEntity : Company
+[RecordView(typeof(Company))]
+public partial record CompanyEntity : IEntity
 {
+    public required int Id { get; init; }
     public required int MemberId { get; init; }
     public required MemberEntity Member { get; init; }
 }

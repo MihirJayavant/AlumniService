@@ -8,7 +8,7 @@ public sealed class FurtherStudyResponseMapperTests
     [Fact]
     public void ToFurtherStudyResponse_WhenFurtherStudyHasValues_PreservesAllExposedFields()
     {
-        var furtherStudy = new FurtherStudy
+        var furtherStudy = new FurtherStudyEntity
         {
             Id = 44,
             FurtherStudyId = Guid.Parse("d33e6ac0-d8bc-440a-a7c2-5ddbd3e599cf"),

@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Alumni.Network.FurtherStudies;
 
-public class FurtherStudyConfiguration : IEntityTypeConfiguration<FurtherStudy>
+public class FurtherStudyConfiguration : IEntityTypeConfiguration<FurtherStudyEntity>
 {
-    public void Configure(EntityTypeBuilder<FurtherStudy> builder)
+    public void Configure(EntityTypeBuilder<FurtherStudyEntity> builder)
     {
         builder.ToTable("further_studies", "Network");
 

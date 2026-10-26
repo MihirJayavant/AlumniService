@@ -8,7 +8,6 @@ namespace Alumni.Network;
 public partial record MemberEntity : IAuditableEntity
 {
     public int Id { get; init; }
-    // External account identifier; no navigation or foreign-key constraint.
     public string? AuthUserId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

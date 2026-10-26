@@ -1,7 +1,9 @@
 namespace Alumni.Network.FurtherStudies;
 
-public record FurtherStudyEntity : FurtherStudy
+[RecordView(typeof(FurtherStudy))]
+public partial record FurtherStudyEntity : IEntity
 {
+    public required int Id { get; init; }
     public int MemberId { get; set; }
     public MemberEntity Member { get; set; } = default!;
 }
