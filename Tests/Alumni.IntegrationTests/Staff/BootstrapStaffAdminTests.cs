@@ -131,9 +131,12 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         {
             var user = new AuthUser
             {
-                Email = "existing@example.com", NormalizedEmail = "EXISTING@EXAMPLE.COM",
-                UserName = "EXISTING@EXAMPLE.COM", NormalizedUserName = "EXISTING@EXAMPLE.COM",
-                Status = status, CreatedAt = DateTimeOffset.UtcNow
+                Email = "existing@example.com",
+                NormalizedEmail = "EXISTING@EXAMPLE.COM",
+                UserName = "EXISTING@EXAMPLE.COM",
+                NormalizedUserName = "EXISTING@EXAMPLE.COM",
+                Status = status,
+                CreatedAt = DateTimeOffset.UtcNow
             };
             context.Users.Add(user);
             context.UserRoles.Add(new IdentityUserRole<string> { UserId = user.Id, RoleId = AuthRoles.FacultyAdmin });
@@ -161,7 +164,11 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         {
             var result = await seedScope.ServiceProvider.GetRequiredService<AddStaffMemberHandler>().Execute(new AddStaffMember
             {
-                Email = "admin@example.com", FirstName = "Alice", LastName = "Example", Extension = "+91", MobileNo = 9876543210
+                Email = "admin@example.com",
+                FirstName = "Alice",
+                LastName = "Example",
+                Extension = "+91",
+                MobileNo = 9876543210
             }, TestContext.Current.CancellationToken);
             Assert.True(result.IsT0);
         }
@@ -185,9 +192,12 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         {
             context.Users.Add(new AuthUser
             {
-                Email = "admin@example.com", NormalizedEmail = "ADMIN@EXAMPLE.COM",
-                UserName = "admin@example.com", NormalizedUserName = "ADMIN@EXAMPLE.COM",
-                Status = AccountStatus.PendingActivation, CreatedAt = DateTimeOffset.UtcNow
+                Email = "admin@example.com",
+                NormalizedEmail = "ADMIN@EXAMPLE.COM",
+                UserName = "admin@example.com",
+                NormalizedUserName = "ADMIN@EXAMPLE.COM",
+                Status = AccountStatus.PendingActivation,
+                CreatedAt = DateTimeOffset.UtcNow
             });
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
@@ -233,8 +243,10 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         await using var context = fixture.CreateContext();
         context.Roles.Add(new AuthRole
         {
-            Id = AuthRoles.FacultyAdmin, Name = AuthRoles.FacultyAdmin,
-            NormalizedName = AuthRoles.FacultyAdmin.ToUpperInvariant(), ConcurrencyStamp = Guid.NewGuid().ToString()
+            Id = AuthRoles.FacultyAdmin,
+            Name = AuthRoles.FacultyAdmin,
+            NormalizedName = AuthRoles.FacultyAdmin.ToUpperInvariant(),
+            ConcurrencyStamp = Guid.NewGuid().ToString()
         });
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     }

@@ -1,7 +1,7 @@
 using Core;
-using OneOf;
-using Npgsql;
 using Microsoft.Extensions.Logging;
+using Npgsql;
+using OneOf;
 
 namespace Infrastructure;
 

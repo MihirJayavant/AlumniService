@@ -1,4 +1,5 @@
 #:sdk Cake.Sdk
+#:package Microsoft.Bcl.Cryptography
 #:package System.Security.Cryptography.Pkcs
 
 var target = Argument("target", "Build");

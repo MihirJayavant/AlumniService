@@ -1,7 +1,7 @@
 using Alumni.Api.Services;
 using Alumni.Auth;
-using Alumni.Staff;
 using Alumni.Network;
+using Alumni.Staff;
 using Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
