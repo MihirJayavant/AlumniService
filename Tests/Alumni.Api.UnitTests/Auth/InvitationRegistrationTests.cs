@@ -26,16 +26,19 @@ public class InvitationRegistrationTests
         Assert.Same(context, services.GetRequiredService<IStaffDbContext>());
         Assert.Same(context, services.GetRequiredService<IAuthDbContext>());
         Assert.NotNull(services.GetRequiredService<UserManager<AuthUser>>());
-        Assert.Same(services.GetRequiredService<BootstrapAdminHandler>(),
-            services.GetRequiredService<BootstrapAdminHandler>());
+        Assert.Same(services.GetRequiredService<BootstrapStaffAdminHandler>(),
+            services.GetRequiredService<BootstrapStaffAdminHandler>());
+        Assert.Same(services.GetRequiredService<CreateAuthUserHandler>(),
+            services.GetRequiredService<IHandler<CreateAuthUser, AuthUserCreated>>());
+        Assert.IsType<StaffBootstrapTransaction>(services.GetRequiredService<IStaffBootstrapTransaction>());
         Assert.NotNull(services.GetRequiredService<TimeProvider>());
         Assert.IsAssignableFrom<IUserPasswordStore<AuthUser>>(services.GetRequiredService<IUserStore<AuthUser>>());
         Assert.IsAssignableFrom<IUserRoleStore<AuthUser>>(services.GetRequiredService<IUserStore<AuthUser>>());
 
         using var otherScope = provider.CreateScope();
         Assert.NotSame(context, otherScope.ServiceProvider.GetRequiredService<IAuthDbContext>());
-        Assert.NotSame(services.GetRequiredService<BootstrapAdminHandler>(),
-            otherScope.ServiceProvider.GetRequiredService<BootstrapAdminHandler>());
+        Assert.NotSame(services.GetRequiredService<BootstrapStaffAdminHandler>(),
+            otherScope.ServiceProvider.GetRequiredService<BootstrapStaffAdminHandler>());
     }
 
     [Fact]

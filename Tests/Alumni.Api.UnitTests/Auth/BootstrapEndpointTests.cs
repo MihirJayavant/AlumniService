@@ -1,6 +1,6 @@
 using System.Text;
 using Alumni.Api.Controllers;
-using Alumni.Auth;
+using Alumni.Staff;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -22,23 +22,24 @@ public class BootstrapEndpointTests
 
         var endpoint = GetEndpoint(app);
 
-        Assert.Equal("/auth/bootstrap", endpoint.RoutePattern.RawText);
+        Assert.Equal("/staff/bootstrap", endpoint.RoutePattern.RawText);
         Assert.Equal(["POST"], endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods);
         Assert.NotNull(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
         Assert.Equal("admin-bootstrap", endpoint.Metadata.GetRequiredMetadata<EnableRateLimitingAttribute>().PolicyName);
         var accepts = endpoint.Metadata.GetRequiredMetadata<IAcceptsMetadata>();
-        Assert.Equal(typeof(BootstrapAdmin), accepts.RequestType);
+        Assert.Equal(typeof(BootstrapStaffAdmin), accepts.RequestType);
         Assert.Contains("application/json", accepts.ContentTypes);
         Assert.False(accepts.IsOptional);
         Assert.Contains(endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>(),
             response => response.StatusCode == StatusCodes.Status201Created
-                && response.Type == typeof(AdminBootstrapped));
+                && response.Type == typeof(StaffAdminBootstrapped));
     }
 
     [Theory]
     [InlineData("{malformed")]
-    [InlineData("""{"email":"invalid","password":"ValidPassword123!"}""")]
-    [InlineData("""{"email":"admin@example.com","password":"short"}""")]
+    [InlineData("""{"email":"invalid","password":"ValidPassword123!","firstName":"Alice","lastName":"Example","extension":"+91","mobileNo":9876543210}""")]
+    [InlineData("""{"email":"admin@example.com","password":"short","firstName":"Alice","lastName":"Example","extension":"+91","mobileNo":9876543210}""")]
+    [InlineData("""{"email":"admin@example.com","password":"ValidPassword123!"}""")]
     public async Task Bootstrap_WhenRequestIsInvalid_RejectsWithoutPersistence(string json)
     {
         var persistence = new UnexpectedAuthDbContext();
@@ -85,7 +86,7 @@ public class BootstrapEndpointTests
             RequestAborted = TestContext.Current.CancellationToken
         };
         context.Request.Method = "POST";
-        context.Request.Path = "/auth/bootstrap";
+        context.Request.Path = "/staff/bootstrap";
         context.Response.Body = new MemoryStream();
         context.Features.Set<IHttpRequestBodyDetectionFeature>(new BodyDetectionFeature(json is not null));
         if (json is not null)

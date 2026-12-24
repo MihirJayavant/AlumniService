@@ -2,25 +2,24 @@
 
 [Home](Home.md) · [Invitations](Invitations.md) · [Architecture](Architecture.md) · [API transports](API-Transports.md)
 
-Handoff recorded on **2026-10-10**. Auth implementation is deferred while other work proceeds. This page records the agreed direction and the remaining tasks for a future session. Check the current source and Git changes before resuming; do not assume this page describes later edits.
+Bootstrap ownership updated on **2026-10-27**; earlier auth handoff recorded on **2026-10-10**. Auth implementation is deferred while other work proceeds. This page records the agreed direction and the remaining tasks for a future session. Check the current source and Git changes before resuming; do not assume this page describes later edits.
 
 ## Current implementation
 
 - `Alumni.Api` hosts REST, GraphQL and gRPC. All three call shared domain handlers.
-- `Alumni.Auth` contains Identity account/role entities, invitation/session entities, OpenIddict model mappings, shared permission policies and bootstrap/invitation contracts.
+- `Alumni.Auth` contains Identity account/role entities, invitation/session entities, OpenIddict model mappings, shared permission policies and reusable account creation. Staff owns bootstrap orchestration and depends on Auth; Auth has no dependency on Staff or Network.
 - Auth tables are mapped to PostgreSQL's quoted `Auth` schema. Member/faculty profiles hold a nullable, unique scalar `AuthUserId`; there are no foreign keys between auth and domain profiles.
 - Accounts have `PendingActivation`, `Active` and `Disabled` states. Invited accounts initially have no password.
 - `ICurrentActor` and the API's `CurrentActor` expose authentication state and the account ID from the authenticated `sub` claim. They do not validate tokens.
-- Internal invitation services create account/profile/invitation together, accept invitations, resend and revoke. Tokens contain 256 random bits; only SHA-256 hashes are stored; expiry is 48 hours.
-- Anonymous `POST /auth/invitations/accept` sets an Identity password and activates the account. Invitation creation/resend/revocation have no public admin endpoints yet.
-- Anonymous `POST /auth/bootstrap` accepts **email and password only**, through `BootstrapAdminHandler`. It creates the first active `FacultyAdmin` auth account, without a profile, invitation or tokens. Any existing admin role assignment blocks bootstrap, including pending/disabled accounts. There is no CLI bootstrap or bootstrap-recovery bypass.
-- Bootstrap and invitation writes share PostgreSQL advisory transaction lock `71422024001`. Future account role/status writes must coordinate with it. These services own their scoped unit of work and clear tracked state when transactions finish.
+- Invitation provisioning, acceptance, resend and revoke are planned; the earlier handoff described services and endpoints that are no longer present in the current source. Retain the intended 256-bit tokens, SHA-256 hash storage and 48-hour expiry when implementing them.
+- Anonymous `POST /staff/bootstrap` accepts **staff profile details, email and password**, through `Alumni.Staff.BootstrapStaffAdminHandler`. It creates a linked staff profile and active `FacultyAdmin` auth account by calling `Alumni.Auth.CreateAuthUserHandler.Execute`, without an invitation or tokens. Any existing admin role assignment blocks bootstrap, including pending/disabled accounts. There is no CLI bootstrap or bootstrap-recovery bypass.
+- Bootstrap checks and profile/account/role writes share one transaction under PostgreSQL advisory lock `71422024001`. Future invitation and account role/status writes must coordinate with it. Infrastructure implements the dedicated unit of work and clears tracked state when it finishes.
 
 **JWT issuance/validation and domain authorization enforcement are not implemented. Current domain endpoints remain unprotected, and legacy profile creation paths bypass invitation provisioning.**
 
 ## Decisions to preserve
 
-Keep authentication hosted in `Alumni.Api`, with reusable auth code in `Alumni.Auth` and EF/persistence orchestration in Infrastructure. A separate deployed auth service is unnecessary at this stage.
+Keep authentication hosted in `Alumni.Api`, with reusable auth code in `Alumni.Auth` and transaction/persistence implementation in Infrastructure. Staff and Network own their provisioning use cases and call Auth operations; Auth must not depend on either domain. Bootstrap orchestration lives in Staff; its HTTP adapter remains in the API. A separate deployed auth service is unnecessary at this stage.
 
 Use ASP.NET Core Identity for password management, OpenIddict for JWT access tokens and refresh tokens, and shared ASP.NET Core authorization policies. The built-in Identity API bearer tokens do not satisfy the JWT requirement.
 
@@ -40,9 +39,9 @@ Keep account/profile identifiers independent. Resolve ownership through `Member.
 ## 1. Establish the database and verification baseline
 
 - [ ] Review current changes, including any user adjustments after the last successful test run. Preserve unrelated work.
-- [ ] Reconcile current bootstrap response behavior and its tests/docs: endpoint metadata advertises 201, but the current `ToServerResult()` success path returns 200. Choose and implement one consistent contract.
+- [x] Bootstrap returns HTTP 201 consistently and includes both faculty/profile and auth account identifiers.
 - [ ] Recheck password-safe formatting and error sanitization after the recent controller/request simplifications. Do not log request passwords or invitation secrets.
-- [ ] Generate/review an auth-storage migration. Only `InitialCreate` and its snapshot were present at handoff; auth model changes have not been captured in a new migration.
+- [ ] Review and apply the existing auth-storage migrations to the intended database. Bootstrap ownership adds no model changes or new migration.
 - [ ] Apply the reviewed migration to the intended local PostgreSQL database, following repository instructions and explicit database authorization.
 - [ ] Verify atomic account/profile/invitation creation and rollback when any part fails.
 - [ ] Verify invitation expiry, invalid passwords, single-use acceptance, resend invalidation and revocation.
@@ -81,12 +80,12 @@ Existing policies are eligibility checks: `Members.Read`, `Members.ReadAll`, `Me
 
 ## 4. Expose authenticated administration
 
-- [ ] Add admin endpoints for member/faculty invitation creation, resend and revocation, using the existing internal services.
+- [ ] Implement member/staff invitation orchestration in the owning domains using reusable Auth operations, then expose authenticated administration endpoints. Include acceptance, resend and revoke.
 - [ ] Add faculty role/status management, including session revocation and coordinated database locking.
 - [ ] Protect the last active faculty admin from being disabled, deleted or demoted.
 - [ ] Replace/restrict unrestricted profile creation paths so account provisioning cannot be bypassed.
 - [ ] Decide how existing unlinked profiles are onboarded; do not create duplicate profiles or assume all existing `AuthUserId` values are populated.
-- [ ] Provide a way to complete/link the bootstrapped admin's faculty profile using actual profile data.
+- [x] Create and link the first admin's staff profile during bootstrap using supplied profile data. Existing unlinked accounts/profiles still need a separate onboarding decision.
 
 ## 5. Complete recovery and delivery
 
@@ -106,7 +105,7 @@ Existing policies are eligibility checks: `Members.Read`, `Members.ReadAll`, `Me
 
 ## Verification history and commands
 
-The last agent-verified implementation built with zero warnings/errors and passed **563 unit tests** across five projects. That result preceded later user edits to bootstrap/invitation controllers and the bootstrap request. It is historical evidence; rerun checks on the current tree. PostgreSQL integration checks were not executed, and no migration/database changes were applied.
+On **2026-10-27**, the Staff-owned bootstrap refactor built with zero warnings/errors and passed **572 unit tests** across five projects using the direct build/test commands below. The standard Cake Test command was blocked by sandbox access to the .NET run-file cache. PostgreSQL bootstrap integration tests were added, but were not executed because the Docker daemon socket was unavailable. No migrations or database changes were applied.
 
 Run repository checks from the repository root:
 
@@ -114,7 +113,7 @@ Run repository checks from the repository root:
 dotnet build.cs -- --target=Test
 ```
 
-In the sandbox, the Cake build wrapper stalled and `dotnet test` could not bind its IPC socket. The following supported direct build/test execution worked within the sandbox:
+The Cake wrapper can require a run-file cache outside the sandbox; earlier `dotnet test` runs also could not bind their IPC socket. The following supported direct build/test execution worked within the sandbox:
 
 ```sh
 dotnet build AlumniService.slnx --no-restore --disable-build-servers -m:1
@@ -134,8 +133,7 @@ Start with this page, [Invitations](Invitations.md), root/scoped `AGENTS.md`, an
 Useful source starting points:
 
 - [Auth entities, policies and contracts](../Source/Libraries/Alumni.Auth/)
-- [Bootstrap handler](../Source/Libraries/Alumni.Auth/Bootstrap/BootstrapAdmin.cs) and [persistence](../Source/Libraries/Infrastructure/Auth/AdminBootstrapStore.cs)
-- [Invitation persistence/orchestration](../Source/Libraries/Infrastructure/Auth/InvitationService.cs)
+- [Staff bootstrap handler](../Source/Libraries/Alumni.Staff/BootstrapStaffAdminHandler.cs), [Auth account creation](../Source/Libraries/Alumni.Auth/CreateAuthUserHandler.cs) and [transaction](../Source/Libraries/Infrastructure/StaffBootstrapTransaction.cs)
 - [Current actor](../Source/Apps/Alumni.Api/Services/CurrentActor.cs) and [shared interface](../Source/Libraries/Core/ICurrentActor.cs)
 - [API wiring](../Source/Apps/Alumni.Api/Program.cs) and [Infrastructure registration](../Source/Libraries/Infrastructure/ConfigureServices.cs)
 - [Auth unit tests](../Tests/Alumni.Api.UnitTests/Auth/)

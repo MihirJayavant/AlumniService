@@ -37,7 +37,7 @@ The API hosts all three transports. Aspire starts the API, PostgreSQL and pgAdmi
 | Build and tests | Cake.Sdk / xUnit v3 / Microsoft.Testing.Platform | Repeatable build, formatting and tests |
 | Code generation | Roslyn incremental generator | `[RecordView]` partial records |
 
-See [Technology Stack](docs/Technology-Stack.md) for package pins and implementation references. Auth persistence, shared permission policies, invitation provisioning and account activation are implemented. See [Invitations](docs/Invitations.md) for first-admin bootstrap and invitation acceptance. Login, token issuance and domain authorization enforcement are deferred; current domain endpoints do not require authorization.
+See [Technology Stack](docs/Technology-Stack.md) for package pins and implementation references. Auth persistence, shared permission policies and linked first-admin staff bootstrap are implemented. See [Invitations](docs/Invitations.md) for `/staff/bootstrap` and planned invitation workflows. Login, token issuance and domain authorization enforcement are deferred; current domain endpoints do not require authorization.
 
 Deferred auth work and new-session handoff are tracked in [Authentication and Authorization Roadmap](docs/Auth-Roadmap.md).
 
@@ -99,9 +99,9 @@ Source/
     Alumni.Api/       HTTP, GraphQL, gRPC and EF migrations
   Libraries/
     Alumni.Network/   Member, Company, Exam and FurtherStudy slices
-    Alumni.Staff/     Staff profiles and faculty API use cases
+    Alumni.Staff/     Staff profiles, faculty use cases and admin bootstrap
     Core/             Handlers, validation, value and result types
-    Alumni.Auth/      Auth entities, roles, permission policies and EF configuration
+    Alumni.Auth/      Account creation, auth entities, roles, policies and EF configuration
     Infrastructure/   PostgreSQL context and registration
     Generators/       Record-view source generator
 Tests/                Five isolated unit-test projects

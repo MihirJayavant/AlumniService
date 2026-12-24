@@ -19,7 +19,7 @@ public class EndpointRegistrationTests
             "GET /company/{memberId:guid}", "POST /company/",
             "GET /exam/{memberId:guid}", "POST /exam/",
             "GET /further-studies/{memberId:guid}", "POST /further-studies/",
-            "POST /auth/bootstrap"
+            "POST /staff/bootstrap"
         ];
 
         Assert.Equal(expected.Order(StringComparer.Ordinal), routes);

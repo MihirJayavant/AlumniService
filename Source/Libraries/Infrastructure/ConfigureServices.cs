@@ -1,3 +1,4 @@
+using Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -26,7 +27,10 @@ public static class ConfigureServices
             services.TryAddSingleton(TimeProvider.System);
             services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("Postgres");
 
-            services.AddScoped<BootstrapAdminHandler>();
+            services.AddScoped<CreateAuthUserHandler>();
+            services.AddScoped<IHandler<CreateAuthUser, AuthUserCreated>>(provider => provider.GetRequiredService<CreateAuthUserHandler>());
+            services.AddScoped<IStaffBootstrapTransaction, StaffBootstrapTransaction>();
+            services.AddScoped<BootstrapStaffAdminHandler>();
             services.AddScoped<GetMembersHandler>();
             services.AddScoped<GetMemberHandler>();
             services.AddScoped<AddMemberHandler>();

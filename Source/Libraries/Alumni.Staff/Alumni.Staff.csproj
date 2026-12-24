@@ -4,6 +4,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Generators\Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
     <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Alumni.Auth\Alumni.Auth.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,8 @@
 using Alumni.Auth;
+using Alumni.Staff;
 using Core;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Alumni.Api.UnitTests.Auth;
@@ -22,7 +22,7 @@ public class BootstrapAdminTests
         var handler = CreateHandler(context);
 
         var result = await handler.Execute(
-            new BootstrapAdmin(email!, password!), TestContext.Current.CancellationToken);
+            new BootstrapStaffAdmin(email!, password!, "Alice", "Example", "+91", 9876543210), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsT1);
         Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
@@ -41,7 +41,7 @@ public class BootstrapAdminTests
         var handler = CreateHandler(context);
 
         var result = await handler.Validator.ValidateAsync(
-            new BootstrapAdmin("admin@example.com", new string('A', length)),
+            new BootstrapStaffAdmin("admin@example.com", new string('A', length), "Alice", "Example", "+91", 9876543210),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(valid, result.IsValid);
@@ -51,13 +51,13 @@ public class BootstrapAdminTests
     [Fact]
     public void BootstrapAdmin_WhenFormatted_DoesNotExposePassword()
     {
-        var request = new BootstrapAdmin("admin@example.com", "secret-new-password");
+        var request = new BootstrapStaffAdmin("admin@example.com", "secret-new-password", "Alice", "Example", "+91", 9876543210);
 
         Assert.DoesNotContain(request.Password, request.ToString(), StringComparison.Ordinal);
     }
 
-    internal static BootstrapAdminHandler CreateHandler(UnexpectedAuthDbContext context) =>
-        new(context, null!, TimeProvider.System, NullLogger<BootstrapAdminHandler>.Instance);
+    internal static BootstrapStaffAdminHandler CreateHandler(UnexpectedAuthDbContext context) =>
+        new(null!, context, null!, null!, TimeProvider.System);
 }
 
 internal sealed class UnexpectedAuthDbContext : IAuthDbContext

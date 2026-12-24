@@ -10,9 +10,9 @@ AlumniService is a modular ASP.NET Core API organized into domain features. HTTP
 | --- | --- |
 | `Alumni.Api` | Startup, transport adapters, OpenAPI, settings and EF migrations |
 | `Alumni.Network` | Member, company, exam and further-study use cases, validators, mapping and EF configuration |
-| `Alumni.Staff` | Faculty use cases, validators, mapping and EF configuration |
+| `Alumni.Staff` | Staff/faculty use cases, first-admin bootstrap orchestration, validators, mapping and EF configuration |
 | `Core` | Handler execution, results, validation helpers, pagination, email value and record-view attribute |
-| `Alumni.Auth` | Identity account/role entities, invitations, sessions, auth EF mappings and shared permission policies |
+| `Alumni.Auth` | Identity account/role entities, invitations, sessions, auth EF mappings, reusable account creation and shared permission policies |
 | `Infrastructure` | PostgreSQL DbContext, independent domain/auth model composition and database health checks |
 | `Generators` | Roslyn generator that produces record properties during compilation |
 
@@ -28,10 +28,14 @@ flowchart TD
     Infra --> Faculty[Alumni.Staff]
     Infra --> Core[Core]
     Member --> Core
+    Faculty --> Auth
+    Auth --> Core
     Faculty --> Core
     Member -. analyzer .-> Gen[Generators]
     Faculty -. analyzer .-> Gen
 ```
+
+Staff owns first-admin provisioning and calls reusable Auth account creation. Auth has no project reference to Staff or Network. Future member provisioning should follow the same direction, with Network calling Auth. Infrastructure implements the shared transaction; transport adapters remain in the API.
 
 The API references Infrastructure directly and receives the domain projects through transitive project references. See the [API project](../Source/Apps/Alumni.Api/Alumni.Api.csproj), [Infrastructure project](../Source/Libraries/Infrastructure/Infrastructure.csproj) and [Member project](../Source/Libraries/Alumni.Network/Alumni.Network.csproj).
 
