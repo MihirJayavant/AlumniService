@@ -6,7 +6,7 @@ This is a .NET solution organized under `Source/`. `Source/Apps/Alumni.Apithe HT
 
 ## Build & Run
 
-The required SDK is pinned in `global.json` (currently .NET SDK `10.0.401`). From the repository root:
+The required SDK is pinned in `global.json` (currently .NET SDK `11.0.101`). From the repository root:
 
 - `dotnet restore AlumniService.slnx` restores solution dependencies.
 - `dotnet build AlumniService.slnx` builds all projects.

@@ -6,7 +6,8 @@ Run all commands from the repository root. The active Aspire host is the file-ba
 
 ## Prerequisites
 
-- .NET SDK `10.0.401`, as pinned in `global.json`.
+- .NET SDK `11.0.101`, as pinned in `global.json`.
+- The [Aspire CLI](https://aspire.dev/get-started/install-cli/) with the 17.0.2 bundle for the file-based AppHost.
 - A running Docker-compatible container runtime for Aspire's PostgreSQL and pgAdmin resources.
 - A trusted development HTTPS certificate (`dotnet dev-certs https --trust`).
 

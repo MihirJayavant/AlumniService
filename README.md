@@ -28,7 +28,7 @@ The API hosts all three transports. Aspire starts the API, PostgreSQL and pgAdmi
 
 | Area | Technology | Role |
 |---|---|---|
-| Runtime | .NET 10 / ASP.NET Core | API host and minimal HTTP endpoints |
+| Runtime | .NET 11 / ASP.NET Core | API host and minimal HTTP endpoints |
 | API contracts | HotChocolate / gRPC / OpenAPI | GraphQL, protobuf services and interactive API references |
 | Domain flow | FluentValidation / OneOf | Request validation and explicit success/error results |
 | Persistence | EF Core / Npgsql / PostgreSQL | Feature mappings, queries and migrations |
@@ -43,7 +43,7 @@ Deferred auth work and new-session handoff are tracked in [Authentication and Au
 
 ## Quick start
 
-You need .NET SDK **10.0.401** (see [global.json](global.json)), a running Docker-compatible container runtime, and a trusted development HTTPS certificate.
+You need .NET SDK **11.0.101** (see [global.json](global.json)), a running Docker-compatible container runtime, and a trusted development HTTPS certificate. For local orchestration, install the [Aspire CLI](https://aspire.dev/get-started/install-cli/) with the 17.0.2 bundle.
 
 Run from the repository root:
 

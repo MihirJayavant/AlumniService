@@ -6,7 +6,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/Source/Apps/Alumni.Api/bin/Debug/net10.0/Alumni.Api.dll",
+      "program": "${workspaceFolder}/Source/Apps/Alumni.Api/bin/Debug/net11.0/Alumni.Api.dll",
       "cwd": "${workspaceFolder}/Source/Apps/Alumni.Api",
       "launchSettingsProfile": "Alumni.Api",
       "console": "internalConsole",

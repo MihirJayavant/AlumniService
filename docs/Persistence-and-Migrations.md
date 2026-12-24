@@ -41,7 +41,9 @@ Invited accounts start in `PendingActivation` with a null Identity `PasswordHash
 
 Year fields and exam scores use PostgreSQL `SMALLINT`; salaries and faculty mobile numbers use `bigint`. Member mobile numbers and postal codes remain text. Birth dates use `date`, and audit timestamps use `timestamp with time zone`. Current member/faculty configuration requires `UpdatedAt` in the database even though the CLR property is nullable.
 
-The [committed snapshot](../Source/Apps/Alumni.Api/Migrations/ApplicationContextModelSnapshot.cs) records cascade deletion for member-related entities. `CurrentAddress` and `CorrespondenceAddress` are required owned navigations, stored as prefixed columns on `Network.members`. Further study uses table-per-hierarchy inheritance: the relationship is required for `FurtherStudyEntity`, but the physical `MemberId` column is nullable to accommodate base-type rows. Consult the snapshot and [initial migration](../Source/Apps/Alumni.Api/Migrations/20261003093524_InitialCreate.cs) when reviewing generated schema changes.
+The [committed snapshot](../Source/Apps/Alumni.Api/Migrations/ApplicationContextModelSnapshot.cs) records cascade deletion for member-related entities. `CurrentAddress` and `CorrespondenceAddress` are required owned navigations, stored as prefixed columns on `Network.members`.
+
+The [initial migration](../Source/Apps/Alumni.Api/Migrations/20261003093524_InitialCreate.cs) created a required `Discriminator` column and a nullable member foreign key for further studies. The current [entity configuration](../Source/Libraries/Alumni.Network/FurtherStudies/FurtherStudyConfiguration.cs) maps the independent `FurtherStudyEntity` record with a required member relationship. A database built from the committed migrations still requires a discriminator value, so inserts can fail. Before changing the schema, check for rows with a null `MemberId` and decide how to handle them.
 
 ## Connection configuration
 

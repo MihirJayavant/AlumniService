@@ -121,6 +121,8 @@ dotnet_style_prefer_simplified_interpolation = true:warning
 # C# Code Style Settings
 # https://docs.microsoft.com/visualstudio/ide/editorconfig-language-conventions#c-code-style-settings
 [*.{cs,csx,cake}]
+# Namespace declarations
+csharp_style_namespace_declarations = file_scoped
 # Implicit and explicit types
 # https://docs.microsoft.com/visualstudio/ide/editorconfig-language-conventions#implicit-and-explicit-types
 csharp_style_var_for_built_in_types = true:warning

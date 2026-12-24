@@ -1,6 +1,6 @@
 {
   "sdk": {
-    "version": "10.0.401"
+    "version": "11.0.101"
   },
   "msbuild-sdks": {
     "Cake.Sdk": "6.3.0"
