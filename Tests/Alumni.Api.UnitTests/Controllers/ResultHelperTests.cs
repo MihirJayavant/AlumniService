@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using OneOf;
 
 namespace Alumni.Api.UnitTests.Controllers;
 
@@ -17,7 +16,7 @@ public class ResultHelperTests
             PageNumber = 2,
             PageSize = 2
         };
-        OneOf<PaginatedList<string>, ErrorType> response = payload;
+        HandlerResult<PaginatedList<string>> response = payload;
 
         var result = response.ToServerResult();
 
@@ -37,7 +36,7 @@ public class ResultHelperTests
     [InlineData((ResponseStatus)599, 599)]
     public void ToServerResult_WhenSupportedError_PreservesStatusAndMessage(ResponseStatus status, int expectedStatus)
     {
-        OneOf<string, ErrorType> response = new ErrorType { Status = status, Message = "Specific failure" };
+        HandlerResult<string> response = new ErrorType { Status = status, Message = "Specific failure" };
 
         var result = response.ToServerResult();
 
@@ -50,7 +49,7 @@ public class ResultHelperTests
     [Fact]
     public async Task ToServerResult_WhenUnauthorized_ReturnsStandard401WithoutBody()
     {
-        OneOf<string, ErrorType> response = new ErrorType
+        HandlerResult<string> response = new ErrorType
         {
             Status = ResponseStatus.Unauthorized,
             Message = "Authentication failed"
@@ -65,7 +64,7 @@ public class ResultHelperTests
     [Fact]
     public void ToServerResult_WhenInternalError_ReturnsProblemDetails()
     {
-        OneOf<string, ErrorType> response = new ErrorType { Message = "Operation failed" };
+        HandlerResult<string> response = new ErrorType { Message = "Operation failed" };
 
         var result = response.ToServerResult();
 
@@ -86,7 +85,7 @@ public class ResultHelperTests
     [InlineData((ResponseStatus)600)]
     public void ToServerResult_WhenStatusIsOutsideErrorRange_ReturnsInternalErrorProblem(ResponseStatus status)
     {
-        OneOf<string, ErrorType> response = new ErrorType { Status = status, Message = "Invalid error status" };
+        HandlerResult<string> response = new ErrorType { Status = status, Message = "Invalid error status" };
 
         var result = response.ToServerResult();
 

@@ -26,7 +26,7 @@ public class AddFurtherStudyHandler(IMemberDbContext context)
 {
     public AbstractValidator<AddFurtherStudy> Validator { get; } = new AddFurtherStudyValidator();
 
-    public async Task<OneOf<FurtherStudyResponse, ErrorType>> Handle(AddFurtherStudy request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<FurtherStudyResponse>> Handle(AddFurtherStudy request, CancellationToken cancellationToken)
     {
         var member = await context.Members
                         .FirstOrDefaultAsync(s => s.MemberId == request.MemberId, cancellationToken);

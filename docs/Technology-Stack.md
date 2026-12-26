@@ -11,7 +11,7 @@ The repository pins its SDK in [global.json](../global.json), shares compiler se
 | .NET SDK 11.0.101 / C# | Application and test projects target `net11.0`; nullable references, required properties, records and extension blocks are used | [Shared build settings](../Directory.Build.props) |
 | ASP.NET Core | Hosts minimal HTTP endpoints, middleware and transport integrations | [API startup](../Source/Apps/Alumni.Api/Program.cs) |
 | FluentValidation | Each handler exposes a request validator; reusable rules live in Core | [Handler execution](../Source/Libraries/Core/Handler.cs), [validation helpers](../Source/Libraries/Core/ValidationExtensions.cs) |
-| OneOf | Represents success or `ErrorType` as `OneOf<TResponse, ErrorType>` | [Handler contract](../Source/Libraries/Core/Handler.cs) |
+| C# 15 unions | Represents success or `ErrorType` as `HandlerResult<TResponse>` | [Handler contract](../Source/Libraries/Core/Handler.cs) |
 | System.Text.Json | HTTP JSON serialization with strict number handling | [OpenAPI registration](../Source/Apps/Alumni.Api/ExtensionService/OpenApiExtension.cs) |
 
 ## Data and security

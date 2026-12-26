@@ -21,7 +21,7 @@ public class AddCompanyValidator : AbstractValidator<AddCompany>
 public class AddCompanyHandler(IMemberDbContext context) : IHandler<AddCompany, CompanyResponse>
 {
     public AbstractValidator<AddCompany> Validator { get; } = new AddCompanyValidator();
-    public async Task<OneOf<CompanyResponse, ErrorType>> Handle(AddCompany request, CancellationToken cancellationToken = default)
+    public async Task<HandlerResult<CompanyResponse>> Handle(AddCompany request, CancellationToken cancellationToken = default)
     {
         var member = await context.Members
                             .FirstOrDefaultAsync(s => s.MemberId == request.MemberId, cancellationToken);

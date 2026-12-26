@@ -19,8 +19,7 @@ public class BootstrapStaffAdminValidationTests
 
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.BadRequest, Assert.IsType<ErrorType>(result.Value).Status);
     }
 
     [Fact]
@@ -32,7 +31,6 @@ public class BootstrapStaffAdminValidationTests
 
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.BadRequest, Assert.IsType<ErrorType>(result.Value).Status);
     }
 }

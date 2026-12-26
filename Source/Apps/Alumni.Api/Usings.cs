@@ -6,4 +6,3 @@ global using Alumni.Network.FurtherStudies;
 global using Alumni.Staff;
 global using Core;
 global using Infrastructure;
-global using OneOf;

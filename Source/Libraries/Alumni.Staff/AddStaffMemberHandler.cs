@@ -24,7 +24,7 @@ public class AddStaffMemberHandler(IStaffDbContext context) : IHandler<AddStaffM
 {
     public AbstractValidator<AddStaffMember> Validator { get; } = new AddStaffMemberValidator();
 
-    public async Task<OneOf<StaffMemberResponse, ErrorType>> Handle(AddStaffMember request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<StaffMemberResponse>> Handle(AddStaffMember request, CancellationToken cancellationToken)
     {
         var email = new Email(request.Email).Value;
         var found = await context.StaffMembers

@@ -32,9 +32,9 @@ public sealed class MemberIdentifierValidationTests
 
         var error = Assert.Single(validation.Errors);
         Assert.Equal(nameof(GetMember.Id), error.PropertyName);
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
-        Assert.Equal(error.ErrorMessage, result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+        Assert.Equal(error.ErrorMessage, failure.Message);
         Assert.Equal(0, context.QueryAccessCount);
         Assert.Equal(0, context.SaveChangesCount);
     }

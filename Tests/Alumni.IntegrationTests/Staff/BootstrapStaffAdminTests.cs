@@ -23,15 +23,15 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
 
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
+        var response = Assert.IsType<StaffAdminBootstrapped>(result.Value);
         await using var verification = fixture.CreateContext();
         var staff = await verification.StaffMembers.SingleAsync(TestContext.Current.CancellationToken);
         var user = await verification.Users.SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(result.AsT0.FacultyId, staff.FacultyId);
-        Assert.Equal(result.AsT0.UserId, user.Id);
+        Assert.Equal(response.FacultyId, staff.FacultyId);
+        Assert.Equal(response.UserId, user.Id);
         Assert.Equal(user.Id, staff.AuthUserId);
         Assert.Equal("admin@example.com", staff.Email);
-        Assert.Equal(staff.Email, result.AsT0.Email);
+        Assert.Equal(staff.Email, response.Email);
         Assert.Equal(staff.Email, user.Email);
         Assert.Equal("Alice", staff.FirstName);
         Assert.Equal(AccountStatus.Active, user.Status);
@@ -60,9 +60,9 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
 
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(weakPassword ? ResponseStatus.BadRequest : ResponseStatus.InternalError, result.AsT1.Status);
-        Assert.DoesNotContain(request.Password, result.AsT1.Message, StringComparison.Ordinal);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(weakPassword ? ResponseStatus.BadRequest : ResponseStatus.InternalError, failure.Status);
+        Assert.DoesNotContain(request.Password, failure.Message, StringComparison.Ordinal);
         await using var verification = fixture.CreateContext();
         Assert.Empty(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await verification.Users.ToListAsync(TestContext.Current.CancellationToken));
@@ -84,9 +84,9 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
 
         var result = await handler.Execute(ValidRequest(), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.InternalError, result.AsT1.Status);
-        Assert.DoesNotContain("fake-password-secret", result.AsT1.Message, StringComparison.Ordinal);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.InternalError, failure.Status);
+        Assert.DoesNotContain("fake-password-secret", failure.Message, StringComparison.Ordinal);
         Assert.Empty(context.ChangeTracker.Entries());
         await using var verification = fixture.CreateContext();
         Assert.Empty(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));
@@ -148,8 +148,7 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         var result = await scope.ServiceProvider.GetRequiredService<BootstrapStaffAdminHandler>()
             .Execute(ValidRequest(), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.Conflict, Assert.IsType<ErrorType>(result.Value).Status);
         await using var verification = fixture.CreateContext();
         Assert.Single(await verification.Users.ToListAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));
@@ -170,15 +169,14 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
                 Extension = "+91",
                 MobileNo = 9876543210
             }, TestContext.Current.CancellationToken);
-            Assert.True(result.IsT0);
+            Assert.IsType<StaffMemberResponse>(result.Value);
         }
         using var scope = provider.CreateScope();
 
         var resultBootstrap = await scope.ServiceProvider.GetRequiredService<BootstrapStaffAdminHandler>()
             .Execute(ValidRequest(), TestContext.Current.CancellationToken);
 
-        Assert.True(resultBootstrap.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, resultBootstrap.AsT1.Status);
+        Assert.Equal(ResponseStatus.Conflict, Assert.IsType<ErrorType>(resultBootstrap.Value).Status);
         await using var verification = fixture.CreateContext();
         Assert.Single(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await verification.Users.ToListAsync(TestContext.Current.CancellationToken));
@@ -207,8 +205,7 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
         var result = await scope.ServiceProvider.GetRequiredService<BootstrapStaffAdminHandler>()
             .Execute(ValidRequest(), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.Conflict, Assert.IsType<ErrorType>(result.Value).Status);
         await using var verification = fixture.CreateContext();
         Assert.Single(await verification.Users.ToListAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));
@@ -228,9 +225,9 @@ public sealed class BootstrapStaffAdminTests(PostgreSqlFixture fixture) : IAsync
             first.Execute(ValidRequest(), TestContext.Current.CancellationToken),
             second.Execute(ValidRequest() with { Email = "second@example.com" }, TestContext.Current.CancellationToken));
 
-        Assert.Single(results, result => result.IsT0);
-        var rejected = Assert.Single(results, result => result.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, rejected.AsT1.Status);
+        Assert.Single(results, result => result is StaffAdminBootstrapped);
+        var rejected = Assert.Single(results, result => result is ErrorType);
+        Assert.Equal(ResponseStatus.Conflict, Assert.IsType<ErrorType>(rejected.Value).Status);
         await using var verification = fixture.CreateContext();
         var user = Assert.Single(await verification.Users.ToListAsync(TestContext.Current.CancellationToken));
         var staff = Assert.Single(await verification.StaffMembers.ToListAsync(TestContext.Current.CancellationToken));

@@ -44,8 +44,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new AddMemberHandler(context).Execute(request, TestContext.Current.CancellationToken);
 
         var after = DateTime.UtcNow;
-        Assert.True(result.IsT0);
-        var response = result.AsT0;
+        var response = Assert.IsType<MemberResponse>(result.Value);
         Assert.NotEqual(Guid.Empty, response.MemberId);
         Assert.NotEqual(request.MemberId, response.MemberId);
         Assert.Equal("member@example.com", response.Email);
@@ -98,8 +97,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new AddMemberHandler(context).Execute(
             MemberTestData.ValidRequest("  MEMBER@EXAMPLE.COM  "), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.Conflict, Assert.IsType<ErrorType>(result.Value).Status);
         await using var verification = fixture.CreateContext();
         var persisted = await verification.Members.SingleAsync(TestContext.Current.CancellationToken);
         AssertMemberFields(existing, persisted);
@@ -114,8 +112,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new GetMemberHandler(context).Execute(
             new GetMember { Id = existing.MemberId }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.Equal(existing, result.AsT0);
+        Assert.Equal(existing, Assert.IsType<MemberResponse>(result.Value));
     }
 
     [Fact]
@@ -127,8 +124,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new GetMemberHandler(context).Execute(
             new GetMember { Id = Guid.NewGuid() }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.NotFound, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.NotFound, Assert.IsType<ErrorType>(result.Value).Status);
     }
 
     [Theory]
@@ -150,8 +146,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new GetMembersHandler(context).Execute(
             new GetMembers { PageNumber = pageNumber, PageSize = 2 }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        var page = result.AsT0;
+        var page = Assert.IsType<PaginatedList<MemberResponse>>(result.Value);
         Assert.Equal(expectedIds.Select(id => $"member{id}@example.com"), page.Items.Select(item => item.Email));
         Assert.Equal(5, page.TotalCount);
         Assert.Equal(3, page.TotalPages);
@@ -169,8 +164,7 @@ public sealed class MemberHandlerTests(PostgreSqlFixture fixture) : IAsyncLifeti
         var result = await new GetMembersHandler(context).Execute(
             new GetMembers { PageNumber = 1, PageSize = 2 }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        var page = result.AsT0;
+        var page = Assert.IsType<PaginatedList<MemberResponse>>(result.Value);
         Assert.Empty(page.Items);
         Assert.Equal(0, page.TotalCount);
         Assert.Equal(0, page.TotalPages);

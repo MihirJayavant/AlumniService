@@ -14,7 +14,7 @@ public class GetMemberHandler(IMemberDbContext context) : IHandler<GetMember, Me
 {
     public AbstractValidator<GetMember> Validator { get; } = new GetMemberValidator();
 
-    public async Task<OneOf<MemberResponse, ErrorType>> Handle(GetMember request,
+    public async Task<HandlerResult<MemberResponse>> Handle(GetMember request,
         CancellationToken cancellationToken)
     {
         var result = await context.Members

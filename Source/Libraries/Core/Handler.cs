@@ -1,17 +1,16 @@
 using FluentValidation;
-using OneOf;
 
 namespace Core;
 
 public interface IHandler<TRequest, TResponse>
 {
     public AbstractValidator<TRequest> Validator { get; }
-    public Task<OneOf<TResponse, ErrorType>> Handle(TRequest request, CancellationToken cancellationToken = default);
+    public Task<HandlerResult<TResponse>> Handle(TRequest request, CancellationToken cancellationToken = default);
 }
 
 public static class HandlerExtensions
 {
-    public static async Task<OneOf<TResponse, ErrorType>> Execute<TRequest, TResponse>(
+    public static async Task<HandlerResult<TResponse>> Execute<TRequest, TResponse>(
         this IHandler<TRequest, TResponse> handler,
         TRequest request,
         CancellationToken cancellationToken = default)
@@ -28,8 +27,10 @@ public static class HandlerExtensions
                 };
             }
 
-            return await handler.Handle(request, cancellationToken);
-
+            var result = await handler.Handle(request, cancellationToken);
+            return result is null
+                ? new ErrorType { Message = "The handler returned no result." }
+                : result;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

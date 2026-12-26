@@ -6,5 +6,4 @@ global using Alumni.Staff;
 global using Core;
 global using Microsoft.EntityFrameworkCore;
 global using Npgsql;
-global using OneOf;
 global using Xunit;

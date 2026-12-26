@@ -21,7 +21,7 @@ public class AddExamHandler(IMemberDbContext context) : IHandler<AddExam, ExamRe
 {
     public AbstractValidator<AddExam> Validator { get; } = new AddExamValidator();
 
-    public async Task<OneOf<ExamResponse, ErrorType>> Handle(AddExam request, CancellationToken cancellationToken = default)
+    public async Task<HandlerResult<ExamResponse>> Handle(AddExam request, CancellationToken cancellationToken = default)
     {
         var member = await context.Members
             .FirstOrDefaultAsync(s => s.MemberId == request.MemberId, cancellationToken);

@@ -19,8 +19,8 @@ public sealed class BootstrapController : IEndpoint
         CancellationToken cancellationToken)
     {
         var result = await handler.Execute(request, cancellationToken);
-        return result.IsT0
-            ? Results.Json(result.AsT0, statusCode: StatusCodes.Status201Created)
+        return result is StaffAdminBootstrapped created
+            ? Results.Json(created, statusCode: StatusCodes.Status201Created)
             : result.ToServerResult();
     }
 

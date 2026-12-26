@@ -30,7 +30,7 @@ public sealed partial class CreateAuthUserHandler(
 {
     public AbstractValidator<CreateAuthUser> Validator { get; } = new CreateAuthUserValidator();
 
-    public async Task<OneOf<AuthUserCreated, ErrorType>> Handle(CreateAuthUser request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<AuthUserCreated>> Handle(CreateAuthUser request, CancellationToken cancellationToken)
     {
         try
         {

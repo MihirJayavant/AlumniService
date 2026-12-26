@@ -36,7 +36,7 @@ public class AddMemberHandler(IMemberDbContext context) : IHandler<AddMember, Me
 {
     public AbstractValidator<AddMember> Validator { get; } = new AddMemberValidator();
 
-    public async Task<OneOf<MemberResponse, ErrorType>> Handle(AddMember request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<MemberResponse>> Handle(AddMember request, CancellationToken cancellationToken)
     {
         var email = new Email(request.Email).Value;
         var account = await context.Members
