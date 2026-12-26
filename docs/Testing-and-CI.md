@@ -30,14 +30,14 @@ Build and run only the generator suite without build servers:
 
 ```sh
 dotnet build Tests/Generators.UnitTests/Generators.UnitTests.csproj --configuration Release --disable-build-servers -m:1
-dotnet Tests/Generators.UnitTests/bin/Release/net10.0/Generators.UnitTests.dll
+dotnet Tests/Generators.UnitTests/bin/Release/net11.0/Generators.UnitTests.dll
 ```
 
 Build and run only the Member suite without build servers:
 
 ```sh
 dotnet build Tests/Alumni.Network.UnitTests/Alumni.Network.UnitTests.csproj --configuration Release --disable-build-servers -m:1
-dotnet Tests/Alumni.Network.UnitTests/bin/Release/net10.0/Alumni.Network.UnitTests.dll
+dotnet Tests/Alumni.Network.UnitTests/bin/Release/net11.0/Alumni.Network.UnitTests.dll
 ```
 
 After a Release build, run all solution tests (including integration tests, requiring Docker) without rebuilding:

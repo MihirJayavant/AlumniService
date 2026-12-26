@@ -18,7 +18,7 @@ flowchart LR
 
 [Core/RecordView.cs](../Source/Libraries/Core/RecordView.cs) defines the source type and optional excluded property names. [RecordViewGenerator](../Source/Libraries/Generators/RecordViewGenerator.cs) discovers that attribute by its fully qualified name, reads the source symbol and emits a partial record in the target's namespace.
 
-Both domain projects reference Generators as an analyzer using `OutputItemType="Analyzer"` and `ReferenceOutputAssembly="false"`. The generator targets `netstandard2.0`; application projects target `net10.0`. It is build tooling, not a runtime service.
+Both domain projects reference Generators as an analyzer using `OutputItemType="Analyzer"` and `ReferenceOutputAssembly="false"`. The generator targets `netstandard2.0`; application projects target `net11.0`. It is build tooling, not a runtime service.
 
 ## Member example
 

@@ -8,7 +8,7 @@ The repository pins its SDK in [global.json](../global.json), shares compiler se
 
 | Technology | Repository use | Source |
 | --- | --- | --- |
-| .NET SDK 10.0.401 / C# | Application and test projects target `net10.0`; nullable references, required properties, records and extension blocks are used | [Shared build settings](../Directory.Build.props) |
+| .NET SDK 11.0.101 / C# | Application and test projects target `net11.0`; nullable references, required properties, records and extension blocks are used | [Shared build settings](../Directory.Build.props) |
 | ASP.NET Core | Hosts minimal HTTP endpoints, middleware and transport integrations | [API startup](../Source/Apps/Alumni.Api/Program.cs) |
 | FluentValidation | Each handler exposes a request validator; reusable rules live in Core | [Handler execution](../Source/Libraries/Core/Handler.cs), [validation helpers](../Source/Libraries/Core/ValidationExtensions.cs) |
 | OneOf | Represents success or `ErrorType` as `OneOf<TResponse, ErrorType>` | [Handler contract](../Source/Libraries/Core/Handler.cs) |
@@ -18,7 +18,7 @@ The repository pins its SDK in [global.json](../global.json), shares compiler se
 
 | Technology | Repository use | Source |
 | --- | --- | --- |
-| EF Core 10 | LINQ queries, change tracking, relationship configuration and migrations | [ApplicationContext](../Source/Libraries/Infrastructure/ApplicationContext.cs) |
+| EF Core 11 | LINQ queries, change tracking, relationship configuration and migrations | [ApplicationContext](../Source/Libraries/Infrastructure/ApplicationContext.cs) |
 | Npgsql EF provider | PostgreSQL database access; migration assembly is `Alumni.Api` | [Infrastructure services](../Source/Libraries/Infrastructure/ConfigureServices.cs) |
 | ASP.NET Core Identity | User and role persistence in the shared DbContext | [AuthUser](../Source/Libraries/Alumni.Auth/AuthUser.cs) |
 | OpenIddict EF Core | Application, authorization, scope and token storage; server/validation runtime integration is deferred | [Auth model](../Source/Libraries/Alumni.Auth/AuthModelConfiguration.cs) |
@@ -34,7 +34,7 @@ The current step defines auth storage only. Authentication middleware, token iss
 | gRPC / Protocol Buffers | Five unary service adapters; server code generated from `alumni.v1` proto contracts | [gRPC registration](../Source/Apps/Alumni.Api/ExtensionService/GrpcExtension.cs), [proto contracts](../Source/Apps/Alumni.Api/Grpc/Protos/alumni/v1) |
 | ASP.NET Core OpenAPI | Builds the HTTP OpenAPI document | [OpenAPI registration](../Source/Apps/Alumni.Api/ExtensionService/OpenApiExtension.cs) |
 | Swagger UI and Scalar | Interactive HTTP API documentation in Development | [OpenAPI registration](../Source/Apps/Alumni.Api/ExtensionService/OpenApiExtension.cs) |
-| Aspire 13.6 | File-based local orchestration for PostgreSQL, pgAdmin and API | [apphost.cs](../apphost.cs) |
+| Aspire 17.0 | File-based local orchestration for PostgreSQL, pgAdmin and API | [apphost.cs](../apphost.cs) |
 | Roslyn incremental generator | Generates record-view properties at compile time; generator targets `netstandard2.0` | [Generator](../Source/Libraries/Generators/RecordViewGenerator.cs) |
 | Cake.Sdk 6.3 | File-based build, local diagnostics, migration and CI targets | [build.cs](../build.cs) |
 | xUnit v3 / Microsoft.Testing.Platform | Unit tests and generator compilation tests | [Testing and CI](Testing-and-CI.md) |

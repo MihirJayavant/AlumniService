@@ -1,4 +1,5 @@
-// Supplies the compiler metadata for required members on netstandard2.0.
+
+#pragma warning disable IDE0130
 namespace System.Runtime.CompilerServices
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Field | AttributeTargets.Property,

@@ -69,7 +69,7 @@ Database `Id` values are generated integers. Public identifiers are GUIDs with u
 
 `[RecordView]` copies selected model properties into partial request, response or entity records at compilation. Handwritten mappers still decide values and normalization. See [Source generation](Source-Generation.md).
 
-Further study has an important persistence detail: configuration targets the base `FurtherStudy` record, while the context exposes `FurtherStudyEntity`. EF maps this inheritance to one `Network.further_studies` table with a `Discriminator` column. The derived type adds the member relationship; this is not a second table. See [FurtherStudy configuration](../Source/Libraries/Alumni.Network/FurtherStudies/FurtherStudyConfiguration.cs) and the snapshot.
+For further studies, `[RecordView]` generates the properties of `AddFurtherStudy`, `FurtherStudyResponse` and `FurtherStudyEntity` from `FurtherStudy`. Each record is independent. The entity adds the integer database key and member relationship. EF maps only `FurtherStudyEntity` to `Network.further_studies`. See [FurtherStudy configuration](../Source/Libraries/Alumni.Network/FurtherStudies/FurtherStudyConfiguration.cs) and the [migration history](Persistence-and-Migrations.md).
 
 ## Validation and normalization
 

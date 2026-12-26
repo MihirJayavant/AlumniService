@@ -117,11 +117,11 @@ The Cake wrapper can require a run-file cache outside the sandbox; earlier `dotn
 
 ```sh
 dotnet build AlumniService.slnx --no-restore --disable-build-servers -m:1
-DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false dotnet Tests/Alumni.Api.UnitTests/bin/Debug/net10.0/Alumni.Api.UnitTests.dll
-dotnet Tests/Alumni.Network.UnitTests/bin/Debug/net10.0/Alumni.Network.UnitTests.dll
-dotnet Tests/Alumni.Staff.UnitTests/bin/Debug/net10.0/Alumni.Staff.UnitTests.dll
-dotnet Tests/Core.UnitTests/bin/Debug/net10.0/Core.UnitTests.dll
-dotnet Tests/Generators.UnitTests/bin/Debug/net10.0/Generators.UnitTests.dll
+DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false dotnet Tests/Alumni.Api.UnitTests/bin/Debug/net11.0/Alumni.Api.UnitTests.dll
+dotnet Tests/Alumni.Network.UnitTests/bin/Debug/net11.0/Alumni.Network.UnitTests.dll
+dotnet Tests/Alumni.Staff.UnitTests/bin/Debug/net11.0/Alumni.Staff.UnitTests.dll
+dotnet Tests/Core.UnitTests/bin/Debug/net11.0/Core.UnitTests.dll
+dotnet Tests/Generators.UnitTests/bin/Debug/net11.0/Generators.UnitTests.dll
 ```
 
 Disabling configuration reload prevented test-host file-watcher stalls. Keep builds, tests and EF commands serialized. Follow the repository sandbox/manual-action instructions if a required command remains blocked.
