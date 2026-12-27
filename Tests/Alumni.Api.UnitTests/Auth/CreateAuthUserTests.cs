@@ -14,8 +14,7 @@ public class CreateAuthUserTests
 
         var result = await handler.Execute(new CreateAuthUser(email, password, role), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.BadRequest, Assert.IsType<ErrorType>(result.Value).Status);
     }
 
     [Fact]

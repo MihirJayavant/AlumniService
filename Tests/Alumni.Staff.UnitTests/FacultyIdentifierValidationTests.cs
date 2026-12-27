@@ -32,9 +32,9 @@ public sealed class FacultyIdentifierValidationTests
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(nameof(GetStaffMember.FacultyId), Assert.Single(validation.Errors).PropertyName);
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
-        Assert.Equal(validation.Errors[0].ErrorMessage, result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+        Assert.Equal(validation.Errors[0].ErrorMessage, failure.Message);
         Assert.Equal(0, context.QueryAccessCount);
         Assert.Equal(0, context.SaveChangesCount);
     }
@@ -50,9 +50,9 @@ public sealed class FacultyIdentifierValidationTests
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(nameof(DeleteStaffMember.FacultyId), Assert.Single(validation.Errors).PropertyName);
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
-        Assert.Equal(validation.Errors[0].ErrorMessage, result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+        Assert.Equal(validation.Errors[0].ErrorMessage, failure.Message);
         Assert.Equal(0, context.QueryAccessCount);
         Assert.Equal(0, context.SaveChangesCount);
     }

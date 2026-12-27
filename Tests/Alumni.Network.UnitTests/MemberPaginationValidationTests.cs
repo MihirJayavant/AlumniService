@@ -77,9 +77,9 @@ public sealed class MemberPaginationValidationTests
 
         var result = await handler.Execute(request, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
-        Assert.Equal(handler.Validator.Validate(request).Errors[0].ErrorMessage, result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+        Assert.Equal(handler.Validator.Validate(request).Errors[0].ErrorMessage, failure.Message);
         Assert.Equal(0, context.QueryAccessCount);
         Assert.Equal(0, context.SaveChangesCount);
     }

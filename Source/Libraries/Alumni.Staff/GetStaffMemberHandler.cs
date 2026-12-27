@@ -14,7 +14,7 @@ public class GetStaffMemberHandler(IStaffDbContext context) : IHandler<GetStaffM
 {
     public AbstractValidator<GetStaffMember> Validator { get; } = new GetStaffMemberValidator();
 
-    public async Task<OneOf<StaffMemberResponse, ErrorType>> Handle(GetStaffMember request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<StaffMemberResponse>> Handle(GetStaffMember request, CancellationToken cancellationToken)
     {
         var result = await context.StaffMembers
                                 .Where(f => f.FacultyId == request.FacultyId)

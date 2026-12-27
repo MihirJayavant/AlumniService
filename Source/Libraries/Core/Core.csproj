@@ -3,7 +3,6 @@
 
     <ItemGroup>
       <PackageReference Include="FluentValidation" />
-      <PackageReference Include="OneOf" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" />
     </ItemGroup>
 

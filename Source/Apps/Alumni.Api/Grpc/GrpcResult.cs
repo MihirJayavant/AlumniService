@@ -4,8 +4,13 @@ namespace Alumni.Api.Grpc;
 
 internal static class GrpcResult
 {
-    public static TReply Map<T, TReply>(OneOf<T, ErrorType> result, Func<T, TReply> mapper)
-        => result.Match(mapper, error => throw ToException(error));
+    public static TReply Map<T, TReply>(HandlerResult<T> result, Func<T, TReply> mapper)
+        => result switch
+        {
+            ErrorType error => throw ToException(error),
+            T value => mapper(value),
+            null => throw ToException(new ErrorType { Message = "The handler returned no result." })
+        };
 
     private static RpcException ToException(ErrorType error)
     {

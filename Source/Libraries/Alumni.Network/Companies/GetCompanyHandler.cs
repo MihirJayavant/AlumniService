@@ -15,7 +15,7 @@ public sealed class GetCompanyHandler(IMemberDbContext context) : IHandler<GetCo
 
     public AbstractValidator<GetCompany> Validator { get; } = new GetCompanyValidator();
 
-    public async Task<OneOf<PaginatedList<CompanyResponse>, ErrorType>> Handle(GetCompany request,
+    public async Task<HandlerResult<PaginatedList<CompanyResponse>>> Handle(GetCompany request,
         CancellationToken cancellationToken = default)
     {
         var member = await context.Members.FirstOrDefaultAsync(s => s.MemberId == request.MemberId, cancellationToken);

@@ -9,7 +9,7 @@ Features are grouped around use cases. A slice commonly contains a request recor
 The [Core handler contract](../Source/Libraries/Core/Handler.cs) has two parts:
 
 - `Validator` supplies an `AbstractValidator<TRequest>`.
-- `Handle` performs the use case and returns `OneOf<TResponse, ErrorType>`.
+- `Handle` performs the use case and returns `HandlerResult<TResponse>`.
 
 Transport adapters instantiate a handler with its context and invoke the `Execute` extension. There is no mediator dispatch layer. Calling `Handle` directly bypasses the validation and exception handling in `Execute`.
 
@@ -32,7 +32,7 @@ sequenceDiagram
         Handler->>DB: Query / save with cancellation token
         DB-->>Handler: Data / saved changes
         Handler-->>Execute: Response or ErrorType
-        Execute-->>Adapter: OneOf result
+        Execute-->>Adapter: HandlerResult
     end
     Adapter-->>Client: Transport-specific response
 ```

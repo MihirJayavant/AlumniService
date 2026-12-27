@@ -24,8 +24,7 @@ public class BootstrapAdminTests
         var result = await handler.Execute(
             new BootstrapStaffAdmin(email!, password!, "Alice", "Example", "+91", 9876543210), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
+        Assert.Equal(ResponseStatus.BadRequest, Assert.IsType<ErrorType>(result.Value).Status);
         Assert.Equal(0, context.Accesses);
     }
 

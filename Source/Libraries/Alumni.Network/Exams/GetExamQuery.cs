@@ -14,7 +14,7 @@ public class GetExamHandler(IMemberDbContext context) : IHandler<GetExam, Pagina
 {
     public AbstractValidator<GetExam> Validator { get; } = new GetExamValidator();
 
-    public async Task<OneOf<PaginatedList<ExamResponse>, ErrorType>> Handle(GetExam request,
+    public async Task<HandlerResult<PaginatedList<ExamResponse>>> Handle(GetExam request,
         CancellationToken cancellationToken = default)
     {
         var member = await context.Members.FirstOrDefaultAsync(s => s.MemberId == request.MemberId, cancellationToken);

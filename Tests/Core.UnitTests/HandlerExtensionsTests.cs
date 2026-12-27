@@ -1,5 +1,4 @@
 using FluentValidation;
-using OneOf;
 using Xunit;
 
 namespace Core.UnitTests;
@@ -23,13 +22,12 @@ public sealed class HandlerExtensionsTests
         {
             Assert.Same(request, input);
             Assert.Equal(cancellation.Token, token);
-            return Task.FromResult<OneOf<TestResponse, ErrorType>>(response);
+            return Task.FromResult<HandlerResult<TestResponse>>(response);
         });
 
         var result = await handler.Execute(request, cancellation.Token);
 
-        Assert.True(result.IsT0);
-        Assert.Same(response, result.AsT0);
+        Assert.Same(response, Assert.IsType<TestResponse>(result.Value));
         Assert.Equal(cancellation.Token, validationToken);
         Assert.Equal(1, handler.CallCount);
     }
@@ -44,9 +42,9 @@ public sealed class HandlerExtensionsTests
 
         var result = await handler.Execute(new TestRequest(string.Empty), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal("Name is required", result.AsT1.Message);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal("Name is required", failure.Message);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
         Assert.Equal(0, handler.CallCount);
     }
 
@@ -55,13 +53,24 @@ public sealed class HandlerExtensionsTests
     {
         var error = new ErrorType { Message = "Already exists", Status = ResponseStatus.Conflict };
         var handler = new TestHandler(new InlineValidator<TestRequest>(),
-            (_, _) => Task.FromResult<OneOf<TestResponse, ErrorType>>(error));
+            (_, _) => Task.FromResult<HandlerResult<TestResponse>>(error));
 
         var result = await handler.Execute(new TestRequest("Alumni"), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Same(error, result.AsT1);
+        Assert.Same(error, Assert.IsType<ErrorType>(result.Value));
         Assert.Equal(1, handler.CallCount);
+    }
+
+    [Fact]
+    public async Task Execute_WhenHandlerReturnsDefault_ReturnsInternalError()
+    {
+        var handler = new TestHandler(new InlineValidator<TestRequest>(),
+            (_, _) => Task.FromResult(default(HandlerResult<TestResponse>)));
+
+        var result = await handler.Execute(new TestRequest("Alumni"), TestContext.Current.CancellationToken);
+
+        var error = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.InternalError, error.Status);
     }
 
     [Fact]
@@ -74,9 +83,9 @@ public sealed class HandlerExtensionsTests
 
         var result = await handler.Execute(new TestRequest("Alumni"), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal("Validation failed", result.AsT1.Message);
-        Assert.Equal(ResponseStatus.InternalError, result.AsT1.Status);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal("Validation failed", failure.Message);
+        Assert.Equal(ResponseStatus.InternalError, failure.Status);
         Assert.Equal(0, handler.CallCount);
     }
 
@@ -90,7 +99,7 @@ public sealed class HandlerExtensionsTests
             var exception = new InvalidOperationException("Save failed");
             if (asynchronously)
             {
-                return Task.FromException<OneOf<TestResponse, ErrorType>>(exception);
+                return Task.FromException<HandlerResult<TestResponse>>(exception);
             }
 
             throw exception;
@@ -98,9 +107,9 @@ public sealed class HandlerExtensionsTests
 
         var result = await handler.Execute(new TestRequest("Alumni"), TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal("Save failed", result.AsT1.Message);
-        Assert.Equal(ResponseStatus.InternalError, result.AsT1.Status);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal("Save failed", failure.Message);
+        Assert.Equal(ResponseStatus.InternalError, failure.Status);
         Assert.Equal(1, handler.CallCount);
     }
 
@@ -146,7 +155,7 @@ public sealed class HandlerExtensionsTests
         var handler = new TestHandler(new InlineValidator<TestRequest>(), (_, token) =>
         {
             cancellation.Cancel();
-            return Task.FromCanceled<OneOf<TestResponse, ErrorType>>(token);
+            return Task.FromCanceled<HandlerResult<TestResponse>>(token);
         });
 
         var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -162,18 +171,18 @@ public sealed class HandlerExtensionsTests
 
     private sealed class TestHandler(
         AbstractValidator<TestRequest> validator,
-        Func<TestRequest, CancellationToken, Task<OneOf<TestResponse, ErrorType>>>? handle = null)
+        Func<TestRequest, CancellationToken, Task<HandlerResult<TestResponse>>>? handle = null)
         : IHandler<TestRequest, TestResponse>
     {
         public AbstractValidator<TestRequest> Validator { get; } = validator;
 
         public int CallCount { get; private set; }
 
-        public Task<OneOf<TestResponse, ErrorType>> Handle(TestRequest request, CancellationToken cancellationToken = default)
+        public Task<HandlerResult<TestResponse>> Handle(TestRequest request, CancellationToken cancellationToken = default)
         {
             CallCount++;
             return handle?.Invoke(request, cancellationToken)
-                ?? Task.FromResult<OneOf<TestResponse, ErrorType>>(new TestResponse("Saved"));
+                ?? Task.FromResult<HandlerResult<TestResponse>>(new TestResponse("Saved"));
         }
     }
 }

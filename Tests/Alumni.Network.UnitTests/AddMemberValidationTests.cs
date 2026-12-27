@@ -27,9 +27,9 @@ public sealed class AddMemberValidationTests
 
         var error = Assert.Single(validation.Errors);
         Assert.Equal(nameof(AddMember.Email), error.PropertyName);
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.BadRequest, result.AsT1.Status);
-        Assert.Equal(error.ErrorMessage, result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+        Assert.Equal(error.ErrorMessage, failure.Message);
         Assert.Equal(0, context.QueryAccessCount);
         Assert.Equal(0, context.SaveChangesCount);
     }
@@ -75,9 +75,9 @@ public sealed class AddMemberValidationTests
             Assert.Equal(nameof(AddMember.Email), error.PropertyName);
             Assert.Equal("Email must be at most 100 characters.", error.ErrorMessage);
             var response = await handler.Execute(request, TestContext.Current.CancellationToken);
-            Assert.True(response.IsT1);
-            Assert.Equal(ResponseStatus.BadRequest, response.AsT1.Status);
-            Assert.Equal(error.ErrorMessage, response.AsT1.Message);
+            var failure = Assert.IsType<ErrorType>(response.Value);
+            Assert.Equal(ResponseStatus.BadRequest, failure.Status);
+            Assert.Equal(error.ErrorMessage, failure.Message);
         }
 
         Assert.Equal(0, context.QueryAccessCount);

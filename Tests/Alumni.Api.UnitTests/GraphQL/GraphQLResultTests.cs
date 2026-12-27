@@ -1,6 +1,5 @@
 using Alumni.Api.GraphQL;
 using HotChocolate;
-using OneOf;
 
 namespace Alumni.Api.UnitTests.GraphQL;
 
@@ -10,9 +9,19 @@ public class GraphQLResultTests
     public void Unwrap_WhenSuccessful_ReturnsOriginalPayload()
     {
         var payload = new object();
-        OneOf<object, ErrorType> result = payload;
+        HandlerResult<object> result = payload;
 
         Assert.Same(payload, GraphQLResult.Unwrap(result));
+    }
+
+    [Fact]
+    public void Unwrap_WhenObjectResultContainsError_ThrowsGraphQLException()
+    {
+        HandlerResult<object> result = new ErrorType { Status = ResponseStatus.NotFound, Message = "Missing" };
+
+        var exception = Assert.Throws<GraphQLException>(() => GraphQLResult.Unwrap(result));
+
+        Assert.Equal("NOT_FOUND", Assert.Single(exception.Errors).Code);
     }
 
     [Theory]
@@ -23,7 +32,7 @@ public class GraphQLResultTests
     [InlineData(ResponseStatus.Forbidden, "FORBIDDEN")]
     public void Unwrap_WhenExpectedFailure_PreservesMessageAndMapsCode(ResponseStatus status, string code)
     {
-        OneOf<string, ErrorType> result = new ErrorType { Status = status, Message = "Specific failure" };
+        HandlerResult<string> result = new ErrorType { Status = status, Message = "Specific failure" };
 
         var exception = Assert.Throws<GraphQLException>(() => GraphQLResult.Unwrap(result));
 
@@ -39,7 +48,7 @@ public class GraphQLResultTests
     [InlineData((ResponseStatus)599)]
     public void Unwrap_WhenUnexpectedFailure_HidesInternalDetails(ResponseStatus status)
     {
-        OneOf<string, ErrorType> result = new ErrorType
+        HandlerResult<string> result = new ErrorType
         {
             Status = status,
             Message = "Private connection string and provider details"

@@ -30,7 +30,7 @@ The API hosts all three transports. Aspire starts the API, PostgreSQL and pgAdmi
 |---|---|---|
 | Runtime | .NET 11 / ASP.NET Core | API host and minimal HTTP endpoints |
 | API contracts | HotChocolate / gRPC / OpenAPI | GraphQL, protobuf services and interactive API references |
-| Domain flow | FluentValidation / OneOf | Request validation and explicit success/error results |
+| Domain flow | FluentValidation / C# 15 unions | Request validation and explicit success/error results |
 | Persistence | EF Core / Npgsql / PostgreSQL | Feature mappings, queries and migrations |
 | Auth storage | ASP.NET Core Identity / OpenIddict | Account, invitation, session and token entities in the `Auth` schema |
 | Local environment | .NET Aspire | Service orchestration |

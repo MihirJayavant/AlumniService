@@ -23,8 +23,7 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new AddStaffMemberHandler(context).Execute(request, TestContext.Current.CancellationToken);
 
         var after = DateTime.UtcNow;
-        Assert.True(result.IsT0);
-        var response = result.AsT0;
+        var response = Assert.IsType<StaffMemberResponse>(result.Value);
         Assert.NotEqual(Guid.Empty, response.FacultyId);
         Assert.Equal("alice@example.com", response.Email);
         Assert.Equal("Alice", response.FirstName);
@@ -61,9 +60,9 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
             ValidRequest() with { Email = $"  {existing.Email.ToUpperInvariant()}  " },
             TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.Conflict, result.AsT1.Status);
-        Assert.Equal("Faculty with this email already exists", result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.Conflict, failure.Status);
+        Assert.Equal("Faculty with this email already exists", failure.Message);
         await using var verification = fixture.CreateContext();
         var persisted = await verification.StaffMembers.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(existing, persisted.ToStaffMemberResponse());
@@ -78,8 +77,7 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new GetStaffMemberHandler(context).Execute(
             new GetStaffMember { FacultyId = existing.FacultyId }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.Equal(existing, result.AsT0);
+        Assert.Equal(existing, Assert.IsType<StaffMemberResponse>(result.Value));
     }
 
     [Fact]
@@ -91,9 +89,9 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new GetStaffMemberHandler(context).Execute(
             new GetStaffMember { FacultyId = Guid.NewGuid() }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.NotFound, result.AsT1.Status);
-        Assert.Equal("Faculty not found", result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.NotFound, failure.Status);
+        Assert.Equal("Faculty not found", failure.Message);
     }
 
     [Fact]
@@ -105,8 +103,7 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new DeleteStaffMemberHandler(context).Execute(
             new DeleteStaffMember { FacultyId = seeded[0].FacultyId }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.Equal(seeded[0], result.AsT0);
+        Assert.Equal(seeded[0], Assert.IsType<StaffMemberResponse>(result.Value));
         await using var verification = fixture.CreateContext();
         var remaining = await verification.StaffMembers.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(seeded[1], remaining.ToStaffMemberResponse());
@@ -121,9 +118,9 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new DeleteStaffMemberHandler(context).Execute(
             new DeleteStaffMember { FacultyId = Guid.NewGuid() }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.NotFound, result.AsT1.Status);
-        Assert.Equal("Faculty not found", result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.NotFound, failure.Status);
+        Assert.Equal("Faculty not found", failure.Message);
         await using var verification = fixture.CreateContext();
         var persisted = await verification.StaffMembers.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(existing, persisted.ToStaffMemberResponse());
@@ -143,8 +140,7 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new GetStaffMembersHandler(context).Execute(
             new GetStaffMembers { PageNumber = pageNumber, PageSize = 2 }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        var page = result.AsT0;
+        var page = Assert.IsType<PaginatedList<StaffMemberResponse>>(result.Value);
         Assert.Equal(expectedIds.Select(id => $"faculty{id}@example.com"), page.Items.Select(item => item.Email));
         Assert.Equal(5, page.TotalCount);
         Assert.Equal(3, page.TotalPages);
@@ -162,8 +158,7 @@ public sealed class StaffMemberHandlerTests(PostgreSqlFixture fixture) : IAsyncL
         var result = await new GetStaffMembersHandler(context).Execute(
             new GetStaffMembers { PageNumber = 1, PageSize = 2 }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        var page = result.AsT0;
+        var page = Assert.IsType<PaginatedList<StaffMemberResponse>>(result.Value);
         Assert.Empty(page.Items);
         Assert.Equal(0, page.TotalCount);
         Assert.Equal(0, page.TotalPages);

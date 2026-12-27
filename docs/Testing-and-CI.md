@@ -64,7 +64,7 @@ The Cake dependency chain restores packages, builds the generator in Debug for t
 
 ## Integration boundaries
 
-`Tests/Alumni.IntegrationTests` uses the existing xUnit/Microsoft.Testing.Platform runner, Testcontainers.PostgreSql and Respawn. Faculty tests exercise real handlers and `ApplicationContext` against a disposable PostgreSQL 17.6 container, with fresh contexts for persistence assertions. Coverage includes normalized creation, duplicate-email conflicts, retrieval, physical deletion, missing records, ordered pagination and the database's unique email constraint.
+`Tests/Alumni.IntegrationTests` uses the existing xUnit/Microsoft.Testing.Platform runner and Testcontainers.PostgreSql. Faculty tests exercise real handlers and `ApplicationContext` against a disposable PostgreSQL 17.6 container, with fresh contexts for persistence assertions. Coverage includes normalized creation, duplicate-email conflicts, retrieval, physical deletion, missing records, ordered pagination and the database's unique email constraint.
 
 Member tests use the same fixture and exercise normalized creation, both owned addresses, audit timestamps, duplicate-email conflicts, retrieval, missing records, ordered pagination and PostgreSQL email uniqueness. Company, Exam and FurtherStudy tests cover normalized persistence, member foreign keys/navigation properties, query isolation between members, empty results, missing-member results and PostgreSQL rejection of orphan records. Child-list tests do not assume ordering because those handlers currently have no explicit sort.
 
@@ -80,7 +80,7 @@ Or run only the integration project directly:
 dotnet test --project Tests/Alumni.IntegrationTests/Alumni.IntegrationTests.csproj --configuration Release
 ```
 
-The collection shares one container and resets application tables before each test. Tests sharing that database run sequentially. Credentials and ports belong to the disposable container; local development databases and secrets are not used. Assertions do not depend on identity sequences resetting.
+Tests run sequentially in one disposable container. Before each test, the fixture uses Npgsql to truncate tables in `Staff`, `Network`, `Auth` and `public` together. This clears seeded roles, preserves `public.__EFMigrationsHistory` and leaves identity sequences at their current values. The reset fails if a foreign key from an excluded table would require deleting rows outside those tables.
 
 **Schema limitation:** the fixture deliberately uses `EnsureCreatedAsync` with the current production EF model. The migration history now includes the existing auth/Staff model alignment and the Network/Member rename. Unit checks verify the rename operations preserve tables and role keys, but this suite does not apply migrations; it must not be used as evidence that a migrated deployment matches the current model. PostgreSQL migration execution remains a separate check.
 

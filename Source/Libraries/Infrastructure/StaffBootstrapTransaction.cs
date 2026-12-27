@@ -1,7 +1,6 @@
 using Core;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using OneOf;
 
 namespace Infrastructure;
 
@@ -11,8 +10,8 @@ public sealed partial class StaffBootstrapTransaction(
     ApplicationContext context,
     ILogger<StaffBootstrapTransaction> logger) : IStaffBootstrapTransaction
 {
-    public async Task<OneOf<StaffAdminBootstrapped, ErrorType>> ExecuteAsync(
-        Func<CancellationToken, Task<OneOf<StaffAdminBootstrapped, ErrorType>>> operation,
+    public async Task<HandlerResult<StaffAdminBootstrapped>> ExecuteAsync(
+        Func<CancellationToken, Task<HandlerResult<StaffAdminBootstrapped>>> operation,
         CancellationToken cancellationToken)
     {
         if (context.Database.CurrentTransaction is not null || context.ChangeTracker.HasChanges())
@@ -29,7 +28,7 @@ public sealed partial class StaffBootstrapTransaction(
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
             await context.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(71422024001)", cancellationToken);
             var result = await operation(cancellationToken);
-            if (result.IsT0)
+            if (result is StaffAdminBootstrapped)
             {
                 await transaction.CommitAsync(cancellationToken);
             }

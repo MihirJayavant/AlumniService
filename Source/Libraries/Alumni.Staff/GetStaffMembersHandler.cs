@@ -15,7 +15,7 @@ public class GetStaffMembersHandler(IStaffDbContext context)
 {
     public AbstractValidator<GetStaffMembers> Validator { get; } = new GetStaffMembersValidator();
 
-    public async Task<OneOf<PaginatedList<StaffMemberResponse>, ErrorType>> Handle(GetStaffMembers request,
+    public async Task<HandlerResult<PaginatedList<StaffMemberResponse>>> Handle(GetStaffMembers request,
         CancellationToken cancellationToken)
     {
         var result = await context.StaffMembers

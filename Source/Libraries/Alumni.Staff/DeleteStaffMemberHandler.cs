@@ -15,7 +15,7 @@ public class DeleteStaffMemberHandler(IStaffDbContext context)
 {
     public AbstractValidator<DeleteStaffMember> Validator { get; } = new DeleteStaffMemberValidator();
 
-    public async Task<OneOf<StaffMemberResponse, ErrorType>> Handle(DeleteStaffMember request, CancellationToken cancellationToken)
+    public async Task<HandlerResult<StaffMemberResponse>> Handle(DeleteStaffMember request, CancellationToken cancellationToken)
     {
         var staffMember = await context.StaffMembers.FirstOrDefaultAsync(f => f.FacultyId == request.FacultyId, cancellationToken);
 

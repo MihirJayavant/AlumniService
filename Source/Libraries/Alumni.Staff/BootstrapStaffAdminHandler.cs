@@ -25,8 +25,8 @@ file sealed class BootstrapStaffAdminValidator : AbstractValidator<BootstrapStaf
 
 public interface IStaffBootstrapTransaction
 {
-    public Task<OneOf<StaffAdminBootstrapped, ErrorType>> ExecuteAsync(
-        Func<CancellationToken, Task<OneOf<StaffAdminBootstrapped, ErrorType>>> operation,
+    public Task<HandlerResult<StaffAdminBootstrapped>> ExecuteAsync(
+        Func<CancellationToken, Task<HandlerResult<StaffAdminBootstrapped>>> operation,
         CancellationToken cancellationToken);
 }
 
@@ -39,10 +39,10 @@ public sealed class BootstrapStaffAdminHandler(
 {
     public AbstractValidator<BootstrapStaffAdmin> Validator { get; } = new BootstrapStaffAdminValidator();
 
-    public Task<OneOf<StaffAdminBootstrapped, ErrorType>> Handle(BootstrapStaffAdmin request, CancellationToken cancellationToken)
+    public Task<HandlerResult<StaffAdminBootstrapped>> Handle(BootstrapStaffAdmin request, CancellationToken cancellationToken)
         => transaction.ExecuteAsync(token => BootstrapAsync(request, token), cancellationToken);
 
-    private async Task<OneOf<StaffAdminBootstrapped, ErrorType>> BootstrapAsync(BootstrapStaffAdmin request, CancellationToken cancellationToken)
+    private async Task<HandlerResult<StaffAdminBootstrapped>> BootstrapAsync(BootstrapStaffAdmin request, CancellationToken cancellationToken)
     {
         var administratorExists = await (
             from assignment in authContext.UserRoles
@@ -76,13 +76,18 @@ public sealed class BootstrapStaffAdminHandler(
         context.StaffMembers.Add(staff);
 
         var account = await createAuthUser.Execute(new CreateAuthUser(email, request.Password, AuthRoles.FacultyAdmin), cancellationToken);
-        if (account.IsT1)
+        if (account is ErrorType error)
         {
-            return account.AsT1;
+            return error;
         }
 
-        staff.AuthUserId = account.AsT0.UserId;
+        if (account is not AuthUserCreated created)
+        {
+            return new ErrorType { Message = "Account creation could not be completed." };
+        }
+
+        staff.AuthUserId = created.UserId;
         await context.SaveChangesAsync(cancellationToken);
-        return new StaffAdminBootstrapped(staff.FacultyId, account.AsT0.UserId, email);
+        return new StaffAdminBootstrapped(staff.FacultyId, created.UserId, email);
     }
 }

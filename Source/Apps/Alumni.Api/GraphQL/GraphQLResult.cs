@@ -2,8 +2,13 @@ namespace Alumni.Api.GraphQL;
 
 public static class GraphQLResult
 {
-    public static T Unwrap<T>(OneOf<T, ErrorType> result)
-        => result.Match(value => value, error => throw ToException(error));
+    public static T Unwrap<T>(HandlerResult<T> result)
+        => result switch
+        {
+            ErrorType error => throw ToException(error),
+            T value => value,
+            null => throw ToException(new ErrorType { Message = "The handler returned no result." })
+        };
 
     private static GraphQLException ToException(ErrorType error)
     {

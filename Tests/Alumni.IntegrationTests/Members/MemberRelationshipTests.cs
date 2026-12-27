@@ -8,6 +8,42 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
+    public async Task ResetAsync_WhenRepeated_ClearsRelatedRowsAndPreservesMigrationHistory()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var member = await MemberTestData.AddAsync(fixture);
+        await using var context = fixture.CreateContext();
+        var company = await new AddCompanyHandler(context).Execute(CompanyRequest(member.MemberId), cancellationToken);
+        Assert.IsType<CompanyResponse>(company.Value);
+
+        // EnsureCreatedAsync creates the model without a migrations history table.
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE public."__EFMigrationsHistory" (
+                "MigrationId" varchar(150) PRIMARY KEY,
+                "ProductVersion" varchar(32) NOT NULL
+            );
+            """, cancellationToken);
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync("""
+                INSERT INTO public."__EFMigrationsHistory" VALUES ('TestMigration', '11.0.1');
+                """, cancellationToken);
+
+            await fixture.ResetAsync();
+            await fixture.ResetAsync();
+
+            Assert.False(await context.Companies.AnyAsync(cancellationToken));
+            Assert.False(await context.Members.AnyAsync(cancellationToken));
+            var migrations = await context.Database.GetAppliedMigrationsAsync(cancellationToken);
+            Assert.Equal("TestMigration", Assert.Single(migrations));
+        }
+        finally
+        {
+            await context.Database.ExecuteSqlRawAsync("""DROP TABLE public."__EFMigrationsHistory";""", CancellationToken.None);
+        }
+    }
+
+    [Fact]
     public async Task Execute_WhenAddingCompany_PersistsNormalizedFieldsAndGetsOnlyRequestedMembersCompanies()
     {
         var member = await MemberTestData.AddAsync(fixture);
@@ -17,9 +53,8 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         var unrelated = await new AddCompanyHandler(context).Execute(
             CompanyRequest(other.MemberId) with { CompanyName = "Other Company" }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.True(unrelated.IsT0);
-        var response = result.AsT0;
+        Assert.IsType<CompanyResponse>(unrelated.Value);
+        var response = Assert.IsType<CompanyResponse>(result.Value);
         Assert.NotEqual(Guid.Empty, response.CompanyId);
         Assert.Equal("Example Company", response.CompanyName);
         Assert.Equal("Engineer", response.Designation);
@@ -35,9 +70,9 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         Assert.Equal(response, persisted.ToCompanyResponse());
         var retrieved = await new GetCompanyHandler(verification).Execute(
             new GetCompany { MemberId = member.MemberId }, TestContext.Current.CancellationToken);
-        Assert.True(retrieved.IsT0);
-        Assert.Equal(response, Assert.Single(retrieved.AsT0.Items));
-        Assert.Equal(1, retrieved.AsT0.TotalCount);
+        var page = Assert.IsType<PaginatedList<CompanyResponse>>(retrieved.Value);
+        Assert.Equal(response, Assert.Single(page.Items));
+        Assert.Equal(1, page.TotalCount);
     }
 
     [Fact]
@@ -50,9 +85,8 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         var unrelated = await new AddExamHandler(context).Execute(
             ExamRequest(other.MemberId) with { ExamName = "Other Exam" }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.True(unrelated.IsT0);
-        var response = result.AsT0;
+        Assert.IsType<ExamResponse>(unrelated.Value);
+        var response = Assert.IsType<ExamResponse>(result.Value);
         Assert.NotEqual(Guid.Empty, response.ExamId);
         Assert.Equal("GATE", response.ExamName);
         Assert.Equal(750, response.Score);
@@ -67,9 +101,9 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         Assert.Equal(response, persisted.ToExamResponse());
         var retrieved = await new GetExamHandler(verification).Execute(
             new GetExam { MemberId = member.MemberId }, TestContext.Current.CancellationToken);
-        Assert.True(retrieved.IsT0);
-        Assert.Equal(response, Assert.Single(retrieved.AsT0.Items));
-        Assert.Equal(1, retrieved.AsT0.TotalCount);
+        var page = Assert.IsType<PaginatedList<ExamResponse>>(retrieved.Value);
+        Assert.Equal(response, Assert.Single(page.Items));
+        Assert.Equal(1, page.TotalCount);
     }
 
     [Fact]
@@ -82,9 +116,8 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         var unrelated = await new AddFurtherStudyHandler(context).Execute(
             StudyRequest(other.MemberId) with { InstituteName = "Other Institute" }, TestContext.Current.CancellationToken);
 
-        Assert.True(result.IsT0);
-        Assert.True(unrelated.IsT0);
-        var response = result.AsT0;
+        Assert.IsType<FurtherStudyResponse>(unrelated.Value);
+        var response = Assert.IsType<FurtherStudyResponse>(result.Value);
         Assert.NotEqual(Guid.Empty, response.FurtherStudyId);
         Assert.Equal("Example Institute", response.InstituteName);
         Assert.Equal("MSc", response.Degree);
@@ -102,9 +135,9 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         Assert.Equal(response, persisted.ToFurtherStudyResponse());
         var retrieved = await new GetFurtherStudyHandler(verification).Execute(
             new GetFurtherStudy { MemberId = member.MemberId }, TestContext.Current.CancellationToken);
-        Assert.True(retrieved.IsT0);
-        Assert.Equal(response, Assert.Single(retrieved.AsT0.Items));
-        Assert.Equal(1, retrieved.AsT0.TotalCount);
+        var page = Assert.IsType<PaginatedList<FurtherStudyResponse>>(retrieved.Value);
+        Assert.Equal(response, Assert.Single(page.Items));
+        Assert.Equal(1, page.TotalCount);
     }
 
     [Theory]
@@ -239,21 +272,21 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
         Assert.False(await verification.FurtherStudies.AnyAsync(TestContext.Current.CancellationToken));
     }
 
-    private static void AssertEmptyPage<T>(OneOf<PaginatedList<T>, ErrorType> result)
+    private static void AssertEmptyPage<T>(HandlerResult<PaginatedList<T>> result)
     {
-        Assert.True(result.IsT0);
-        Assert.Empty(result.AsT0.Items);
-        Assert.Equal(0, result.AsT0.TotalCount);
-        Assert.Equal(0, result.AsT0.TotalPages);
-        Assert.False(result.AsT0.HasNextPage);
-        Assert.False(result.AsT0.HasPreviousPage);
+        var page = Assert.IsType<PaginatedList<T>>(result.Value);
+        Assert.Empty(page.Items);
+        Assert.Equal(0, page.TotalCount);
+        Assert.Equal(0, page.TotalPages);
+        Assert.False(page.HasNextPage);
+        Assert.False(page.HasPreviousPage);
     }
 
-    private static void AssertNotFound<T>(OneOf<T, ErrorType> result)
+    private static void AssertNotFound<T>(HandlerResult<T> result)
     {
-        Assert.True(result.IsT1);
-        Assert.Equal(ResponseStatus.NotFound, result.AsT1.Status);
-        Assert.Equal("Member not found", result.AsT1.Message);
+        var failure = Assert.IsType<ErrorType>(result.Value);
+        Assert.Equal(ResponseStatus.NotFound, failure.Status);
+        Assert.Equal("Member not found", failure.Message);
     }
 
     private static AddCompany CompanyRequest(Guid memberId) => new()

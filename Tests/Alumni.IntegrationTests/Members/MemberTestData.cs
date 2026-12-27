@@ -37,7 +37,6 @@ internal static class MemberTestData
     {
         await using var context = fixture.CreateContext();
         var result = await new AddMemberHandler(context).Execute(ValidRequest(email), TestContext.Current.CancellationToken);
-        Assert.True(result.IsT0);
-        return result.AsT0;
+        return Assert.IsType<MemberResponse>(result.Value);
     }
 }
