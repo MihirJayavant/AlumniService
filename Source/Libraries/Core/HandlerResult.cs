@@ -1,3 +1,3 @@
 namespace Core;
 
-public union HandlerResult<TResponse>(TResponse, ErrorType);
+public readonly union HandlerResult<TResponse>(TResponse, ErrorType);

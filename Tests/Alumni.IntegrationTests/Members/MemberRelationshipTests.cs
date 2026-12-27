@@ -8,6 +8,42 @@ public sealed class MemberRelationshipTests(PostgreSqlFixture fixture) : IAsyncL
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
+    public async Task ResetAsync_WhenRepeated_ClearsRelatedRowsAndPreservesMigrationHistory()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var member = await MemberTestData.AddAsync(fixture);
+        await using var context = fixture.CreateContext();
+        var company = await new AddCompanyHandler(context).Execute(CompanyRequest(member.MemberId), cancellationToken);
+        Assert.IsType<CompanyResponse>(company.Value);
+
+        // EnsureCreatedAsync creates the model without a migrations history table.
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE public."__EFMigrationsHistory" (
+                "MigrationId" varchar(150) PRIMARY KEY,
+                "ProductVersion" varchar(32) NOT NULL
+            );
+            """, cancellationToken);
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync("""
+                INSERT INTO public."__EFMigrationsHistory" VALUES ('TestMigration', '11.0.1');
+                """, cancellationToken);
+
+            await fixture.ResetAsync();
+            await fixture.ResetAsync();
+
+            Assert.False(await context.Companies.AnyAsync(cancellationToken));
+            Assert.False(await context.Members.AnyAsync(cancellationToken));
+            var migrations = await context.Database.GetAppliedMigrationsAsync(cancellationToken);
+            Assert.Equal("TestMigration", Assert.Single(migrations));
+        }
+        finally
+        {
+            await context.Database.ExecuteSqlRawAsync("""DROP TABLE public."__EFMigrationsHistory";""", CancellationToken.None);
+        }
+    }
+
+    [Fact]
     public async Task Execute_WhenAddingCompany_PersistsNormalizedFieldsAndGetsOnlyRequestedMembersCompanies()
     {
         var member = await MemberTestData.AddAsync(fixture);
